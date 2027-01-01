@@ -2,7 +2,7 @@ name: Maven Release
 
 on:
   release:
-    types: [ created ]
+    types: [ released ]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
           gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
           gpg-passphrase: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
       - name: Publish artifact
-        run: mvn -B clean deploy -DskipTests -P release
+        run: mvn -B clean deploy -DskipTests -P release -Dgpg.passphrase="$MAVEN_GPG_PASSPHRASE"
         env:
           MAVEN_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVEN_CENTRAL_TOKEN: ${{ secrets.MAVEN_CENTRAL_TOKEN }}
