@@ -4,4 +4,6 @@ module fx.onscreen.keyboard.core {
   exports org.comtel2000.keyboard.core;
   exports org.comtel2000.keyboard.model;
   exports org.comtel2000.keyboard.xml;
+
+  uses org.comtel2000.keyboard.core.InputMethodEngine;
 }

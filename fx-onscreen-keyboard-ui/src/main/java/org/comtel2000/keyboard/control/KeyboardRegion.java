@@ -168,6 +168,13 @@ class KeyboardRegion extends GridPane {
     applyIconStyle(button, keyDef.keyIconStyle());
 
     String label = keyDef.keyLabel();
+    if (button.getKeyCode() == StandardKeyCode.LOCALE_SWITCH) {
+      Locale activeLocale =
+          keyboard.getActiveLocale() != null ? keyboard.getActiveLocale() : keyboard.getLocale();
+      if (activeLocale != null && !activeLocale.getLanguage().isEmpty()) {
+        label = activeLocale.getLanguage().toUpperCase(Locale.ENGLISH);
+      }
+    }
     button.setText(label != null ? label : Character.toString((char) button.getKeyCode()));
     if (keyDef.keyOutputText() != null) {
       button.setKeyText(keyDef.keyOutputText());

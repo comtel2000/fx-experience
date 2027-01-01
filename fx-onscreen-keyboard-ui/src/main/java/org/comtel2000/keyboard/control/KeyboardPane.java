@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.ServiceLoader;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.beans.property.BooleanProperty;
@@ -22,13 +23,22 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.event.Event;
 import javafx.event.EventHandler;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+import org.comtel2000.keyboard.core.CompositionResult;
 import org.comtel2000.keyboard.core.DefaultLayer;
 import org.comtel2000.keyboard.core.IRobot;
+import org.comtel2000.keyboard.core.InputMethodEngine;
 import org.comtel2000.keyboard.core.KeyboardLocaleManager;
 import org.comtel2000.keyboard.core.KeyboardTheme;
 import org.comtel2000.keyboard.core.KeyboardType;
@@ -43,8 +53,18 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
   private static final String DEFAULT_CSS = "KeyboardButtonStyle.css";
   private static final String LIGHT_CSS = "KeyboardButtonLightStyle.css";
 
+  private record LayoutCacheKey(Locale locale, URL url) {}
+
   private final List<IRobot> robots = new ArrayList<>();
-  private final Map<URL, Region> layoutCache = new HashMap<>();
+  private final List<InputMethodEngine> imeEngines = new ArrayList<>();
+  private final Map<LayoutCacheKey, Region> layoutCache = new HashMap<>();
+
+  private final HBox candidateBar = new HBox(6);
+  private final StackPane keyboardSlot = new StackPane();
+  private final VBox rootBox = new VBox(4);
+  private InputMethodEngine activeIme;
+  private int candidatePage;
+  private CompositionResult lastComposition = CompositionResult.EMPTY;
 
   private KeyboardTheme _theme = KeyboardTheme.DARK;
   private ObjectProperty<KeyboardTheme> theme;
@@ -107,6 +127,18 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
     layoutLocaleSwitcher = new LayoutLocaleSwitcher(this, localeManager);
     keyboardLocalesSupplier = new KeyboardLocales(localeManager);
     timelines = new Timelines();
+    for (InputMethodEngine engine : ServiceLoader.load(InputMethodEngine.class)) {
+      imeEngines.add(engine);
+    }
+    candidateBar.setAlignment(Pos.CENTER_LEFT);
+    candidateBar.setPadding(new Insets(4, 8, 2, 8));
+    candidateBar.setFocusTraversable(false);
+    candidateBar.setVisible(false);
+    candidateBar.setManaged(false);
+    keyboardSlot.setFocusTraversable(false);
+    rootBox.setFocusTraversable(false);
+    rootBox.getChildren().setAll(candidateBar, keyboardSlot);
+    getChildren().setAll(rootBox);
   }
 
   @Override
@@ -124,7 +156,9 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
       getStylesheets().add(style);
     }
 
+    resetComposition();
     layoutLocaleSwitcher.setLayout(getLocale());
+    updateActiveIme(getActiveLocale());
     setKeyboardType(KeyboardType.TEXT);
 
     if (getScale() != 1.0d) {
@@ -167,10 +201,12 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
 
   public void switchLocale(final Locale local) {
     try {
-      if (local.equals(getActiveLocale())) {
+      if (local == null || local.equals(getActiveLocale())) {
         return;
       }
+      resetComposition();
       layoutLocaleSwitcher.setLayout(local);
+      updateActiveIme(getActiveLocale());
       setActiveType(null);
       setKeyboardType(KeyboardType.TEXT);
     } catch (Exception e) {
@@ -204,12 +240,15 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
       return;
     }
     try {
+      Locale current = getActiveLocale() != null ? getActiveLocale() : getLocale();
+      resetComposition();
       setLayerPath(null);
       setLayer(layer);
       keyboardLocalesSupplier.reset();
 
       setActiveLocale(null);
-      layoutLocaleSwitcher.setLayout(getLocale());
+      layoutLocaleSwitcher.setLayout(current);
+      updateActiveIme(getActiveLocale());
       setActiveType(null);
       setKeyboardType(KeyboardType.TEXT);
     } catch (Exception e) {
@@ -234,24 +273,40 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
   }
 
   public void setKeyboardType(KeyboardType type) {
-    layoutLocaleSwitcher.switchKeyboardTypeRegion(type, getChildren()::setAll);
+    if (type != KeyboardType.TEXT && type != KeyboardType.TEXT_SHIFT) {
+      commitComposition();
+    }
+    layoutLocaleSwitcher.switchKeyboardTypeRegion(type, keyboardSlot.getChildren()::setAll);
+  }
+
+  private void commitComposition() {
+    if (activeIme != null
+        && (!lastComposition.composing().isEmpty() || !lastComposition.candidates().isEmpty())) {
+      String committed = activeIme.commitAll();
+      updateCandidateBar(CompositionResult.EMPTY);
+      if (!committed.isEmpty()) {
+        sendTextToComponent(committed, false);
+      }
+    }
   }
 
   Region getKeyboardPane(URL layout) {
     if (isCacheLayout()) {
-      return layoutCache.computeIfAbsent(layout, this::createKeyboardPane);
+      LayoutCacheKey key = new LayoutCacheKey(getActiveLocale(), layout);
+      return layoutCache.computeIfAbsent(key, k -> createKeyboardPane(k.url()));
     }
     return createKeyboardPane(layout);
   }
 
   Region getKeyboardPane(URL layoutUrl, org.comtel2000.keyboard.model.KeyboardLayout parsedLayout) {
     if (isCacheLayout()) {
+      LayoutCacheKey key = new LayoutCacheKey(getActiveLocale(), layoutUrl);
       return layoutCache.computeIfAbsent(
-          layoutUrl,
-          u ->
+          key,
+          k ->
               parsedLayout != null
                   ? new KeyboardRegion(this, parsedLayout)
-                  : createKeyboardPane(u));
+                  : createKeyboardPane(k.url()));
     }
     return parsedLayout != null
         ? new KeyboardRegion(this, parsedLayout)
@@ -301,6 +356,47 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
 
     logger.trace("send ({}) ctrl={}", ch, ctrl);
 
+    if (activeIme != null && !isControl() && !isSymbol()) {
+      if (ch == java.awt.event.KeyEvent.VK_BACK_SPACE) {
+        CompositionResult res = activeIme.backspace();
+        if (res.consumed()) {
+          updateCandidateBar(res);
+          return;
+        }
+      } else if (!ctrl
+          && (ch == java.awt.event.KeyEvent.VK_SPACE || ch == java.awt.event.KeyEvent.VK_ENTER)
+          && (!lastComposition.composing().isEmpty() || !lastComposition.candidates().isEmpty())) {
+        String committed =
+            !lastComposition.candidates().isEmpty()
+                ? lastComposition.candidates().get(0)
+                : activeIme.commitAll();
+        activeIme.reset();
+        updateCandidateBar(CompositionResult.EMPTY);
+        sendTextToComponent(committed, false);
+        return;
+      } else if (ctrl
+          && ch == java.awt.event.KeyEvent.VK_ENTER
+          && (!lastComposition.composing().isEmpty() || !lastComposition.candidates().isEmpty())) {
+        String committed =
+            !lastComposition.candidates().isEmpty()
+                ? lastComposition.candidates().get(0)
+                : activeIme.commitAll();
+        activeIme.reset();
+        updateCandidateBar(CompositionResult.EMPTY);
+        sendTextToComponent(committed, false);
+        return;
+      } else if (!ctrl) {
+        CompositionResult res = activeIme.processKey(ch);
+        if (res.consumed()) {
+          if (!res.committed().isEmpty()) {
+            sendTextToComponent(res.committed(), false);
+          }
+          updateCandidateBar(res);
+          return;
+        }
+      }
+    }
+
     if (ctrl) {
       switch (Character.toUpperCase(ch)) {
         case java.awt.event.KeyEvent.VK_MINUS:
@@ -340,6 +436,104 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
     robots.remove(robot);
   }
 
+  public void addInputMethodEngine(InputMethodEngine engine) {
+    imeEngines.add(Objects.requireNonNull(engine));
+    updateActiveIme(getActiveLocale());
+  }
+
+  private void updateActiveIme(Locale locale) {
+    activeIme = null;
+    if (locale == null) {
+      return;
+    }
+    for (InputMethodEngine engine : imeEngines) {
+      if (engine.supports(locale)) {
+        activeIme = engine;
+        return;
+      }
+    }
+  }
+
+  private void resetComposition() {
+    if (activeIme != null) {
+      activeIme.reset();
+    }
+    candidatePage = 0;
+    updateCandidateBar(CompositionResult.EMPTY);
+  }
+
+  private void updateCandidateBar(CompositionResult result) {
+    lastComposition = result != null ? result : CompositionResult.EMPTY;
+    candidatePage = 0;
+    renderCandidateBar();
+  }
+
+  private void renderCandidateBar() {
+    candidateBar.getChildren().clear();
+    String composing = lastComposition.composing();
+    List<String> candidates = lastComposition.candidates();
+    if (composing.isEmpty() && candidates.isEmpty()) {
+      candidateBar.setVisible(false);
+      candidateBar.setManaged(false);
+      return;
+    }
+    if (!composing.isEmpty()) {
+      Label compLabel = new Label(composing);
+      compLabel.getStyleClass().add("small-style");
+      String textColor = getTheme() == KeyboardTheme.LIGHT ? "#3C4043" : "#FFFFFF";
+      compLabel.setStyle(
+          "-fx-font-weight: bold; -fx-padding: 0 6 0 2; -fx-text-fill: " + textColor + ";");
+      compLabel.setFocusTraversable(false);
+      candidateBar.getChildren().add(compLabel);
+    }
+    int pageSize = 6;
+    int start = Math.min(candidatePage * pageSize, candidates.size());
+    int end = Math.min(start + pageSize, candidates.size());
+    if (candidatePage > 0) {
+      Button prev = createCandidateButton("◄", false);
+      prev.setOnAction(e -> {
+        candidatePage--;
+        renderCandidateBar();
+      });
+      candidateBar.getChildren().add(prev);
+    }
+    for (int i = start; i < end; i++) {
+      String cand = candidates.get(i);
+      Button candBtn = createCandidateButton(cand, true);
+      candBtn.setOnAction(e -> {
+        if (activeIme != null) {
+          activeIme.reset();
+        }
+        updateCandidateBar(CompositionResult.EMPTY);
+        sendTextToComponent(cand, false);
+      });
+      candidateBar.getChildren().add(candBtn);
+    }
+    if (end < candidates.size()) {
+      Button next = createCandidateButton("►", false);
+      next.setOnAction(e -> {
+        candidatePage++;
+        renderCandidateBar();
+      });
+      candidateBar.getChildren().add(next);
+    }
+    candidateBar.setVisible(true);
+    candidateBar.setManaged(true);
+  }
+
+  private Button createCandidateButton(String text, boolean primary) {
+    Button btn = new Button(text);
+    btn.getStyleClass().add("key-button");
+    if (!primary) {
+      btn.getStyleClass().add("function-key");
+    }
+    btn.setFocusTraversable(false);
+    btn.setMinHeight(28);
+    btn.setPrefHeight(28);
+    btn.setStyle("-fx-padding: 2 10 2 10;");
+    return btn;
+  }
+
   public void setOnKeyboardCloseButton(EventHandler<? super Event> value) {
     closeEventHandler = value;
   }
@@ -356,6 +550,9 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
       theme.set(resolved);
     }
     applyThemeStylesheet(resolved);
+    if (candidateBar.isVisible()) {
+      renderCandidateBar();
+    }
   }
 
   public final ObjectProperty<KeyboardTheme> themeProperty() {

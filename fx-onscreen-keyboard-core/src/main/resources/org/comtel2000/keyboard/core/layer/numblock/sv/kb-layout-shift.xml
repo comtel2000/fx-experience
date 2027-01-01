@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Keyboard keyWidth="48" keyHeight="44" horizontalGap="6" verticalGap="6">
+	<Row>
+		<Key codes="81" keyLabel="Q" />
+		<Key codes="87" keyLabel="W" />
+		<Key codes="69,201" keyLabel="E" />
+		<Key codes="82" keyLabel="R" />
+		<Key codes="84" keyLabel="T" />
+		<Key codes="89" keyLabel="Y" />
+		<Key codes="85,220" keyLabel="U" />
+		<Key codes="73" keyLabel="I" />
+		<Key codes="79,214,216" keyLabel="O" />
+		<Key codes="80" keyLabel="P" />
+		<Key codes="-5" keyLabel="!" keyLabelStyle=".font-fxkeyboard" keyWidth="64" repeatable="true" />
+		<Key codes="" keyWidth="14" />
+		<Key codes="49" keyLabel="1" />
+		<Key codes="50" keyLabel="2" />
+		<Key codes="51" keyLabel="3" />
+	</Row>
+
+	<Row>
+		<Key codes="" keyWidth="26" />
+		<Key codes="65,197,196,198" keyLabel="A" />
+		<Key codes="83,223" keyLabel="S" />
+		<Key codes="68" keyLabel="D" />
+		<Key codes="70" keyLabel="F" />
+		<Key codes="71" keyLabel="G" />
+		<Key codes="72" keyLabel="H" />
+		<Key codes="74" keyLabel="J" />
+		<Key codes="75" keyLabel="K" />
+		<Key codes="76" keyLabel="L" />
+		<Key codes="-9" keyLabel="Enter" keyLabelStyle=".small-style" keyWidth="86" />
+		<Key codes="" keyWidth="14" />
+		<Key codes="52" keyLabel="4" />
+		<Key codes="53" keyLabel="5" />
+		<Key codes="54" keyLabel="6" />
+	</Row>
+
+	<Row>
+		<Key codes="-1" keyLabel="J" keyLabelStyle=".font-fxkeyboard" keyWidth="56" modifier="true" sticky="true" />
+		<Key codes="90" keyLabel="Z" />
+		<Key codes="88" keyLabel="X" />
+		<Key codes="67" keyLabel="C" />
+		<Key codes="86" keyLabel="V" />
+		<Key codes="66" keyLabel="B" />
+		<Key codes="78,209" keyLabel="N" />
+		<Key codes="77" keyLabel="M" />
+		<Key codes="59" keyLabel=";" />
+		<Key codes="58" keyLabel=":" />
+		<Key codes="-4" keyLabel="TAB" keyLabelStyle=".small-style" keyWidth="56" />
+		<Key codes="" keyWidth="14" />
+		<Key codes="55" keyLabel="7" />
+		<Key codes="56" keyLabel="8" />
+		<Key codes="57" keyLabel="9" />
+	</Row>
+
+	<Row rowEdgeFlags="bottom">
+		<Key codes="-6" keyLabel="CTRL" keyLabelStyle=".small-style" keyWidth="68" />
+		<Key codes="-2" keyLabel="?&#x26;#" keyLabelStyle=".small-style" keyWidth="54" />
+		<Key codes="-7" keyLabel="SV" keyLabelStyle=".small-style" keyWidth="44" />
+		<Key codes="64" keyLabel="@" keyWidth="44" />
+		<Key codes="32" keyLabel="3" keyLabelStyle=".font-fxkeyboard-alpha" movable="true" keyWidth="214" repeatable="true" />
+		<Key codes="-12" keyLabel="&#x25C4;" keyLabelStyle=".small-style" keyWidth="44" repeatable="true" />
+		<Key codes="-13" keyLabel="&#x25BA;" keyLabelStyle=".small-style" keyWidth="44" repeatable="true" />
+		<Key codes="-3" keyLabel="2" keyLabelStyle=".font-fxkeyboard" keyWidth="50" />
+		<Key codes="" keyWidth="14" />
+		<Key codes="45" keyLabel="-" />
+		<Key codes="48" keyLabel="0" />
+		<Key codes="46" keyLabel="." />
+	</Row>
+</Keyboard>

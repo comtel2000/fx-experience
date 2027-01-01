@@ -129,7 +129,7 @@ class KeyboardLayoutParserTest {
         assertFalse(path.contains("//"), "Unexpected double slash in path: " + path);
       }
 
-      for (String lang : new String[] {"de", "es", "ru"}) {
+      for (String lang : new String[] {"de", "es", "fr", "pt", "it", "sv", "pl", "tr"}) {
         manager.setActiveLocale(null);
         Map<KeyboardType, URL> urls = manager.resolveLayouts(Locale.forLanguageTag(lang));
         URL textUrl = urls.get(KeyboardType.TEXT);

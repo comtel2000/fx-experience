@@ -35,6 +35,7 @@
 	<modules>
 		<module>fx-onscreen-keyboard-bom</module>
 		<module>fx-onscreen-keyboard-core</module>
+		<module>fx-onscreen-keyboard-ime</module>
 		<module>fx-onscreen-keyboard-ui</module>
 		<module>fx-onscreen-keyboard-swing</module>
 		<module>fx-onscreen-keyboard-samples</module>
@@ -73,6 +74,11 @@
 			<dependency>
 				<groupId>org.comtel2000</groupId>
 				<artifactId>fx-onscreen-keyboard-core</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.comtel2000</groupId>
+				<artifactId>fx-onscreen-keyboard-ime</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>

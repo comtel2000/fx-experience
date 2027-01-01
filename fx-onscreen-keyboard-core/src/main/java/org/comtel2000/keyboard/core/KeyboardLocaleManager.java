@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.ServiceLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,6 +29,7 @@ public class KeyboardLocaleManager {
 
   private static final String DEFAULT_XML_PATH = "layer";
   private static final String FONT_RESOURCE = "FontKeyboardFX.ttf";
+  private static final String IME_MARKER = "ime:";
 
   private final Map<Locale, String> availableLocales = new LinkedHashMap<>();
   private DefaultLayer layer = DefaultLayer.DEFAULT;
@@ -79,6 +81,7 @@ public class KeyboardLocaleManager {
       if (url.toExternalForm().contains("!")) {
         availableLocales.put(Locale.ENGLISH, path);
         readJarLocales(url);
+        registerImeLocales();
         return Collections.unmodifiableMap(availableLocales);
       }
 
@@ -101,8 +104,16 @@ public class KeyboardLocaleManager {
         logger.error(e.getMessage(), e);
       }
     }
+    registerImeLocales();
     logger.debug("locales: {}", availableLocales.keySet());
     return Collections.unmodifiableMap(availableLocales);
+  }
+
+  private void registerImeLocales() {
+    for (InputMethodEngine engine : ServiceLoader.load(InputMethodEngine.class)) {
+      Locale imeLocale = Locale.forLanguageTag(engine.getLocale().getLanguage());
+      availableLocales.putIfAbsent(imeLocale, IME_MARKER + imeLocale.getLanguage());
+    }
   }
 
   private void readJarLocales(URL url) {
@@ -149,6 +160,26 @@ public class KeyboardLocaleManager {
     String root = localeMap.get(activeLocale);
 
     Map<KeyboardType, URL> result = new EnumMap<>(KeyboardType.class);
+    if (root != null && root.startsWith(IME_MARKER)) {
+      for (InputMethodEngine engine : ServiceLoader.load(InputMethodEngine.class)) {
+        if (engine.supports(activeLocale)) {
+          result.putAll(engine.resolveLayouts(layer));
+          break;
+        }
+      }
+      String fallbackRoot = localeMap.get(Locale.ENGLISH);
+      putMissingFallbackUrl(result, KeyboardType.TEXT, fallbackRoot, "kb-layout.xml");
+      putMissingFallbackUrl(result, KeyboardType.TEXT_SHIFT, fallbackRoot, "kb-layout-shift.xml");
+      putMissingFallbackUrl(result, KeyboardType.SYMBOL, fallbackRoot, "kb-layout-sym.xml");
+      putMissingFallbackUrl(
+          result, KeyboardType.SYMBOL_SHIFT, fallbackRoot, "kb-layout-sym-shift.xml");
+      putMissingFallbackUrl(result, KeyboardType.CTRL, fallbackRoot, "kb-layout-ctrl.xml");
+      putMissingFallbackUrl(result, KeyboardType.NUMERIC, fallbackRoot, "kb-layout-numeric.xml");
+      putMissingFallbackUrl(result, KeyboardType.EMAIL, fallbackRoot, "kb-layout-email.xml");
+      putMissingFallbackUrl(result, KeyboardType.URL, fallbackRoot, "kb-layout-url.xml");
+      return result;
+    }
+
     putLayoutUrl(result, KeyboardType.TEXT, root, "kb-layout.xml");
     putLayoutUrl(result, KeyboardType.TEXT_SHIFT, root, "kb-layout-shift.xml");
     putLayoutUrl(result, KeyboardType.SYMBOL, root, "kb-layout-sym.xml");
@@ -175,6 +206,18 @@ public class KeyboardLocaleManager {
     URL defaultUrl = resolveResourceOrFile(defaultRoot, file);
     if (defaultUrl != null) {
       map.put(type, defaultUrl);
+    }
+  }
+
+  private void putMissingFallbackUrl(
+      Map<KeyboardType, URL> map, KeyboardType type, String fallbackRoot, String file)
+      throws Exception {
+    if (map.containsKey(type)) {
+      return;
+    }
+    URL url = resolveResourceOrFile(fallbackRoot, file);
+    if (url != null) {
+      map.put(type, url);
     }
   }
 

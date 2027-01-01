@@ -24,6 +24,10 @@
 		</dependency>
 		<dependency>
 			<groupId>org.comtel2000</groupId>
+			<artifactId>fx-onscreen-keyboard-ime</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.comtel2000</groupId>
 			<artifactId>fx-onscreen-keyboard-ui</artifactId>
 		</dependency>
 		<dependency>
