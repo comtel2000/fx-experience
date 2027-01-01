@@ -305,7 +305,7 @@ public class KeyBoardPopup extends Popup {
         }
         getKeyBoard().setKeyboardType(vkProps.getOrDefault(VK_TYPE, VK_TYPE_TEXT));
         if (vkProps.containsKey(VK_LOCALE)) {
-          getKeyBoard().switchLocale(new Locale(vkProps.get(VK_LOCALE)));
+          getKeyBoard().switchLocale(Locale.forLanguageTag(vkProps.get(VK_LOCALE)));
         }
       }
 
