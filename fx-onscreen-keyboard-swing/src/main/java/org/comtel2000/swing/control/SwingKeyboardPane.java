@@ -825,6 +825,11 @@ public class SwingKeyboardPane extends JPanel {
       Locale active =
           localeManager.getActiveLocale() != null ? localeManager.getActiveLocale() : locale;
       updateActiveIme(active);
+      KeyboardType current = activeType;
+      if (current != null && !typeUrlMap.isEmpty()) {
+        activeType = null;
+        setKeyboardType(current);
+      }
     }
   }
 

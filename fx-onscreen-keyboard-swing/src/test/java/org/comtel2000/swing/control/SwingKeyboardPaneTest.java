@@ -148,6 +148,11 @@ class SwingKeyboardPaneTest {
           }
         });
 
+    // Newly added locale must immediately appear in the active LOCALE_SWITCH popup
+    SwingKeyButton localeBtnBeforeSwitch = findButtonByKeyCode(pane, StandardKeyCode.LOCALE_SWITCH);
+    assertNotNull(localeBtnBeforeSwitch);
+    assertTrue(localeBtnBeforeSwitch.getExtKeyCodes().containsKey("VI"));
+
     pane.switchLocale(customLocale);
     assertEquals("VI", findButtonByKeyCode(pane, StandardKeyCode.LOCALE_SWITCH).getText());
 

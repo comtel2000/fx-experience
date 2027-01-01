@@ -444,9 +444,14 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
       imeEngines.add(engine);
     }
     localeManager.registerInputMethodEngine(engine);
-    keyboardLocalesSupplier.reset();
     layoutCache.clear();
+    layoutLocaleSwitcher.clearRegionCache();
     updateActiveIme(getActiveLocale());
+    KeyboardType current = getActiveType();
+    if (current != null) {
+      setActiveType(null);
+      setKeyboardType(current);
+    }
   }
 
   private void updateActiveIme(Locale locale) {
