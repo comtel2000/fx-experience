@@ -1,0 +1,50 @@
+@import "KeyboardButtonStyle.css";
+
+.key-background {
+	-fx-background-color: #e5e7eb;
+	-fx-border-color: #cbd5e1;
+}
+
+.key-context-background {
+	-fx-background-color: #e5e7eb;
+	-fx-border-color: #cbd5e1;
+}
+
+.key-button, .key-context-button {
+	-fx-text-fill: #3c4043;
+	-fx-background-color: #ffffff;
+	-fx-effect: dropshadow(one-pass-box, rgba(0, 0, 0, 0.16), 1, 0.0, 0, 1);
+}
+
+.key-button:hover, .key-context-button:hover {
+	-fx-background-color: #f8fafc;
+}
+
+.key-button:pressed, .key-context-button:pressed {
+	-fx-background-color: #e2e8f0;
+}
+
+.key-button.function-key {
+	-fx-background-color: #d1d5db;
+}
+
+.key-button.function-key:hover {
+	-fx-background-color: #dcdfe4;
+}
+
+.key-button.function-key:pressed {
+	-fx-background-color: #bfc5cd;
+}
+
+.key-button.button.font-fxkeyboard-alpha {
+	-fx-text-fill: rgba(60, 64, 67, 0.42);
+}
+
+.key-button.button .label {
+	-fx-background-color: #3c4043;
+}
+
+#key-button.button .space-icon {
+	-fx-background-color: #80868b;
+	-fx-opacity: 0.6;
+}

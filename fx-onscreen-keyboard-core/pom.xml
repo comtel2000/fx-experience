@@ -1,0 +1,57 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.comtel2000</groupId>
+		<artifactId>fx-parent</artifactId>
+		<version>21.0.0-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>fx-onscreen-keyboard-core</artifactId>
+	<packaging>jar</packaging>
+
+	<name>fx-onscreen-keyboard-core</name>
+	<description>On-screen keyboard core model, XML layout parser, and shared definitions (no JavaFX dependency)</description>
+	<url>http://comtel2000.org</url>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-engine</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>default-testCompile</id>
+						<configuration>
+							<compilerArgs>
+								<arg>--add-modules</arg>
+								<arg>java.xml</arg>
+								<arg>--add-reads</arg>
+								<arg>fx.onscreen.keyboard.core=java.xml</arg>
+							</compilerArgs>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>--add-modules java.xml --add-reads fx.onscreen.keyboard.core=java.xml</argLine>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

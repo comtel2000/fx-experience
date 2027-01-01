@@ -1,4 +1,4 @@
-/* Copyright (c) 2025-2000 comtel2000 (BSD 3-Clause) */
+/* Copyright (c) 2027 comtel2000 (BSD 3-Clause) */
 package org.comtel2000.swing.robot;
 
 import static java.awt.event.KeyEvent.*;
@@ -6,39 +6,14 @@ import static java.awt.event.KeyEvent.*;
 import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
-import org.comtel2000.keyboard.robot.IRobot;
+import org.comtel2000.keyboard.core.IRobot;
 import org.slf4j.LoggerFactory;
 
-/*******************************************************************************
- * Copyright (c) 2025 comtel2000
- *
- * Redistribution and use in source and binary forms, with or without modification, are permitted
- * provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this list of conditions
- * and the following disclaimer.
- *
- * 2. Redistributions in binary form must reproduce the above copyright notice, this list of
- * conditions and the following disclaimer in the documentation and/or other materials provided with
- * the distribution.
- *
- * 3. Neither the name of the comtel2000 nor the names of its contributors may be used to endorse or
- * promote products derived from this software without specific prior written permission.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR
- * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
- * FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
- * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
- * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
- * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
- * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY
- * WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- *******************************************************************************/
-
 /**
- * native OS support
+ * Native OS robot handler.
  *
- * <p>dirty unicode char support only by transfer over OS clipboard..
+ * <p>Reuses a single {@link Robot} instance and batches consecutive unsupported characters into a
+ * single clipboard transfer.
  *
  * @author comtel
  */
@@ -48,6 +23,7 @@ public class NativeAsciiRobotHandler implements IRobot {
       LoggerFactory.getLogger(NativeAsciiRobotHandler.class);
 
   private final int controlKeyEvent;
+  private Robot cachedRobot;
 
   public NativeAsciiRobotHandler() {
     String osName = System.getProperty("os.name");
@@ -58,21 +34,76 @@ public class NativeAsciiRobotHandler implements IRobot {
     }
   }
 
+  protected synchronized Robot getOrCreateRobot() throws AWTException {
+    if (cachedRobot == null) {
+      cachedRobot = new Robot();
+    }
+    return cachedRobot;
+  }
+
   @Override
   public void sendToComponent(Object kb, char ch, boolean ctrl) {
     logger.trace("fire: {} ctrl:{}", ch, ctrl);
     send(ch, ctrl);
   }
 
-  private void send(char ch, boolean ctrl) {
+  @Override
+  public void sendTextToComponent(Object kb, String text, boolean ctrl) {
+    if (text == null || text.isEmpty()) {
+      return;
+    }
+    if (ctrl) {
+      for (int i = 0; i < text.length(); i++) {
+        send(text.charAt(i), true);
+      }
+      return;
+    }
     Robot robot;
     try {
-      robot = new Robot();
+      robot = getOrCreateRobot();
     } catch (AWTException e) {
       logger.error(e.getMessage(), e);
       return;
     }
 
+    StringBuilder unsupportedBatch = new StringBuilder();
+    for (int i = 0; i < text.length(); i++) {
+      char ch = text.charAt(i);
+      if (canSendViaKeyCode(ch)) {
+        if (!unsupportedBatch.isEmpty()) {
+          clipboardTransfer(robot, unsupportedBatch.toString());
+          unsupportedBatch.setLength(0);
+        }
+        sendWithRobot(robot, ch, false);
+      } else {
+        unsupportedBatch.append(ch);
+      }
+    }
+    if (!unsupportedBatch.isEmpty()) {
+      clipboardTransfer(robot, unsupportedBatch.toString());
+    }
+  }
+
+  private static boolean canSendViaKeyCode(char ch) {
+    if (Character.isWhitespace(ch)) {
+      return true;
+    }
+    int keyCode = getExtendedKeyCodeForChar(ch);
+    return keyCode != VK_UNDEFINED && keyCode <= 10000;
+  }
+
+  private void send(char ch, boolean ctrl) {
+    Robot robot;
+    try {
+      robot = getOrCreateRobot();
+    } catch (AWTException e) {
+      logger.error(e.getMessage(), e);
+      return;
+    }
+    sendWithRobot(robot, ch, ctrl);
+  }
+
+  private void sendWithRobot(Robot robot, char ch, boolean ctrl) {
     if (ctrl) {
       switch (ch) {
         case VK_ENTER,
@@ -132,7 +163,7 @@ public class NativeAsciiRobotHandler implements IRobot {
       return;
     }
     if (VK_UNDEFINED == keyCode || keyCode > 10000) {
-      clipboardTransfer(robot, ch);
+      clipboardTransfer(robot, Character.toString(ch));
       return;
     }
 
@@ -150,7 +181,7 @@ public class NativeAsciiRobotHandler implements IRobot {
       if (isUpperCase) {
         robot.keyRelease(VK_SHIFT);
       }
-      clipboardTransfer(robot, ch);
+      clipboardTransfer(robot, Character.toString(ch));
       return;
     }
     if (isUpperCase) {
@@ -158,9 +189,9 @@ public class NativeAsciiRobotHandler implements IRobot {
     }
   }
 
-  private void clipboardTransfer(Robot robot, char ch) {
+  protected void clipboardTransfer(Robot robot, String text) {
     try {
-      StringSelection stringSelection = new StringSelection(Character.toString(ch));
+      StringSelection stringSelection = new StringSelection(text);
       java.awt.datatransfer.Clipboard clpbrd = Toolkit.getDefaultToolkit().getSystemClipboard();
       Object recover =
           clpbrd.isDataFlavorAvailable(DataFlavor.stringFlavor)

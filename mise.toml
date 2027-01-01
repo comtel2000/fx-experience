@@ -1,0 +1,50 @@
+[tools]
+java = "temurin-21"
+maven = "3.9"
+
+[env]
+_.file = ".env.local"
+
+[tasks.build]
+description = "Build and install all modules without running tests"
+run = "mvn install -DskipTests"
+
+[tasks.test]
+description = "Run JUnit 5 unit tests across all modules"
+run = "mvn test"
+
+[tasks.verify]
+description = "Clean, test, format-check, and package all modules"
+run = "mvn clean verify"
+
+[tasks.run]
+description = "Build and launch the JavaFX on-screen keyboard demo"
+depends = ["build"]
+run = 'mvn -pl fx-onscreen-keyboard-samples exec:exec "-Dexec.executable=java" "-Dexec.args=--module-path %classpath -m fx.onscreen.keyboard.samples/org.comtel2000.samples.fx.MainDemo"'
+
+[tasks.run-docked]
+description = "Build and launch the JavaFX in-window docked keyboard demo"
+depends = ["build"]
+run = 'mvn -pl fx-onscreen-keyboard-samples exec:exec "-Dexec.executable=java" "-Dexec.args=--module-path %classpath -m fx.onscreen.keyboard.samples/org.comtel2000.samples.fx.DockedDemo"'
+
+[tasks.run-swing]
+description = "Build and launch the pure Swing on-screen keyboard demo"
+depends = ["build"]
+run = 'mvn -pl fx-onscreen-keyboard-samples exec:exec "-Dexec.executable=java" "-Dexec.args=-cp %classpath org.comtel2000.samples.swing.SwingDemo"'
+
+[tasks.run-swing-docked]
+description = "Build and launch the pure Swing in-window docked keyboard demo"
+depends = ["build"]
+run = 'mvn -pl fx-onscreen-keyboard-samples exec:exec "-Dexec.executable=java" "-Dexec.args=-cp %classpath org.comtel2000.samples.swing.SwingDockedDemo"'
+
+[tasks.format]
+description = "Format all Java sources with Spotless (Google Java Format)"
+run = "mvn spotless:apply"
+
+[tasks.format-check]
+description = "Check Java formatting with Spotless"
+run = "mvn spotless:check"
+
+[tasks.clean]
+description = "Clean Maven build output"
+run = "mvn clean"

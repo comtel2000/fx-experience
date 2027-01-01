@@ -1,4 +1,4 @@
-/* Copyright (c) 2025-2000 comtel2000 (BSD 3-Clause) */
+/* Copyright (c) 2027 comtel2000 (BSD 3-Clause) */
 package org.comtel2000.samples.fx;
 
 import java.nio.file.Paths;
@@ -10,10 +10,10 @@ import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
-import org.comtel2000.keyboard.control.DefaultLayer;
 import org.comtel2000.keyboard.control.KeyBoardPopup;
 import org.comtel2000.keyboard.control.KeyboardPane;
-import org.comtel2000.keyboard.control.KeyboardType;
+import org.comtel2000.keyboard.core.DefaultLayer;
+import org.comtel2000.keyboard.core.KeyboardType;
 import org.comtel2000.swing.robot.NativeAsciiRobotHandler;
 
 /*******************************************************************************

@@ -1,77 +1,113 @@
 # fx-onscreen-keyboard
-[![CI](https://github.com/comtel2000/fx-experience/actions/workflows/ci.yml/badge.svg)](https://github.com/comtel2000/fx-experience/actions/workflows/ci.yml)  [![Maven Central Version](https://img.shields.io/maven-central/v/org.comtel2000/fx-parent)](https://central.sonatype.com/artifact/org.comtel2000/fx-parent)  [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](http://opensource.org/licenses/BSD-3-Clause)
 
-*FXOK* provides a JavaFX 8 (OpenJFX 11-17) based virtual on-screen keyboard component for touch based monitors with xml layout configuration
+[![CI](https://github.com/comtel2000/fx-experience/actions/workflows/ci.yml/badge.svg)](https://github.com/comtel2000/fx-experience/actions/workflows/ci.yml)
+[![Maven Central Version](https://img.shields.io/maven-central/v/org.comtel2000/fx-parent)](https://central.sonatype.com/artifact/org.comtel2000/fx-parent)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](http://opensource.org/licenses/BSD-3-Clause)
 
-## Features
-* support multiple key button layouts (numeric, symbol, text, shift)
-* free movable with auto positioning
-* select all, copy, paste, cut buttons
-* resizable by zoom in/out button
-* dynamic text node property definition ('vkType', 'vkLocale', 'vkState')
-* context popup with additional chars
-* switch locale (language) layouts
-* css style
+Lightweight, high-performance **Java 21** virtual on-screen keyboard library with [XML layout configuration](XML_LAYOUT_GUIDE.md), decoupled **OpenJFX 21** and **pure Java Swing** UI integrations, supporting both default **floating** popup/window mode and in-window **docked** mode.
+
+## Highlights in 21.x
+
+- **Modular Java 21 Architecture (JPMS)**:
+  - `fx-onscreen-keyboard-core`: Pure Java 21 layout model, zero-dependency XML parser ([XML Layout Guide](XML_LAYOUT_GUIDE.md)), locale/layer discovery, and `IRobot` contract (**zero UI/XML module dependencies**).
+  - `fx-onscreen-keyboard-ui`: OpenJFX 21 controls, floating `KeyBoardPopup`, in-window `DockedKeyboard`, text input skins, and CSS themes.
+  - `fx-onscreen-keyboard-swing`: Pure Java Swing (`java.desktop`) `SwingKeyboardPane`, floating `KeyBoardWindow`, in-window `DockedKeyboard`, and AWT/Robot handlers (**zero JavaFX dependencies**).
+  - `fx-onscreen-keyboard-bom`: Flattened Maven Bill of Materials (`pom`) managing all `org.comtel2000` keyboard artifacts.
+- **Floating (Default) & In-Window Docked Mode (`DockedKeyboard`)**:
+  - **Floating (Default)**: Detached top-level `KeyBoardPopup` (JavaFX) / `KeyBoardWindow` (Swing) positioned near the focused control and freely draggable via the spacebar.
+  - **Docked**: `DockedKeyboard` embeds centered at the bottom of a JavaFX `Scene` or Swing `RootPaneContainer` inside a scrollable viewport that never covers input fields, automatically scrolls focused controls into view, and supports an optional floating popup fallback for dialogs and secondary windows.
+- **Touch-Screen Optimized**:
+  - Touch-friendly `48x44` keycaps (`6px` gaps) with pinch/scroll scaling (`0.7x`–`5.0x`), `DARK` / `LIGHT` themes, long-press extended character popups, hold-to-repeat keys, `TAB` key access, and drag-to-move spacebar without unintended space input.
 
 ## Modules
-* fx-onscreen-keyboard (fx components)
-* fx-onscreen-keyboard-swing (swing components)
-* fx-onscreen-keyboard-samples (sample package)
 
-![num block ctrl](https://github.com/comtel2000/fx-experience/blob/master/doc/num_block.png)
+| Module | Description |
+|---|---|
+| `fx-onscreen-keyboard-bom` | Maven BOM for `fx-onscreen-keyboard-*` artifacts |
+| `fx-onscreen-keyboard-core` | Pure Java 21 XML layout parser, model, locales, key codes, and `IRobot` |
+| `fx-onscreen-keyboard-ui` | OpenJFX 21 keyboard controls, floating popup, and `DockedKeyboard` |
+| `fx-onscreen-keyboard-swing` | Pure Java Swing keyboard panel, floating `KeyBoardWindow`, and `DockedKeyboard` |
+| `fx-onscreen-keyboard-samples` | Demo applications ([JavaFX samples](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/fx) & [Swing samples](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/swing)) |
 
-![num block](https://github.com/comtel2000/fx-experience/blob/master/doc/num_block_ctrl.png)
+## Build & Run Demos
 
-![layout ru](https://github.com/comtel2000/fx-experience/blob/master/doc/layout_ru.png)
+- **JavaFX Samples** ([`samples/fx`](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/fx)):
+  - [`MainDemo.java`](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/fx/MainDemo.java) (`mise run run` — floating default)
+  - [`DockedDemo.java`](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/fx/DockedDemo.java) (`mise run run-docked`)
+  - [`StandAloneApp.java`](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/fx/StandAloneApp.java)
+- **Swing Samples** ([`samples/swing`](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/swing)):
+  - [`SwingDemo.java`](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/swing/SwingDemo.java) (`mise run run-swing` — floating default)
+  - [`SwingDockedDemo.java`](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/swing/SwingDockedDemo.java) (`mise run run-swing-docked`)
 
-[![video](http://img.youtube.com/vi/CD9lS_HZ4fA/0.jpg)](http://youtu.be/CD9lS_HZ4fA)
-
-## How to build and run sample
+Toolchain versions (Java 21 & Maven 3.9) are managed via [`mise.toml`](mise.toml):
 
 ```shell
-mvn clean install
-java -jar fx-onscreen-keyboard-samples/target/fx-onscreen-keyboard-jar-with-dependencies.jar
+mise trust                 # Trust mise.toml once
+mise run verify            # Clean, test, format-check, and package all modules
+mise run run               # Launch JavaFX floating keyboard demo (MainDemo)
+mise run run-docked        # Launch JavaFX in-window docked keyboard demo
+mise run run-swing         # Launch pure Swing floating keyboard demo (SwingDemo)
+mise run run-swing-docked  # Launch pure Swing in-window docked keyboard demo
 ```
 
-## Maven central repository
+Or directly with Maven (requires JDK 21 and Maven 3.9+):
 
-Java 8:
-
-```xml
-<dependency>
-  <groupId>org.comtel2000</groupId>
-  <artifactId>fx-onscreen-keyboard</artifactId>
-  <version>8.2.5</version>
-</dependency>
-```
-Java 9 module support (java9 branch):
-
-```xml
-<dependency>
-  <groupId>org.comtel2000</groupId>
-  <artifactId>fx-onscreen-keyboard</artifactId>
-  <version>9.0.0-SNAPSHOT</version>
-</dependency>
-```
-Java 11 (java11 branch):
-
-```xml
-<dependency>
-  <groupId>org.comtel2000</groupId>
-  <artifactId>fx-onscreen-keyboard</artifactId>
-  <version>11.0.1</version>
-</dependency>
+```shell
+mvn clean verify
 ```
 
-Java 17 (dev):
+## Maven Dependency
+
+Import the BOM and add either the JavaFX or pure Swing UI module:
 
 ```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.comtel2000</groupId>
+      <artifactId>fx-onscreen-keyboard-bom</artifactId>
+      <version>21.0.0-SNAPSHOT</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+
+<!-- JavaFX UI -->
 <dependency>
   <groupId>org.comtel2000</groupId>
-  <artifactId>fx-onscreen-keyboard</artifactId>
-  <version>17.0.2</version>
+  <artifactId>fx-onscreen-keyboard-ui</artifactId>
 </dependency>
+
+<!-- OR Pure Swing UI (no JavaFX) -->
+<dependency>
+  <groupId>org.comtel2000</groupId>
+  <artifactId>fx-onscreen-keyboard-swing</artifactId>
+</dependency>
+```
+
+## In-Window Docked Keyboard Usage
+
+**JavaFX:**
+
+```java
+KeyboardPane keyboard = KeyBoardBuilder.create()
+    .initLocale(Locale.ENGLISH)
+    .layer(DefaultLayer.NUMBLOCK)
+    .build();
+DockedKeyboard.attach(scene, keyboard);
+```
+
+**Pure Swing:**
+
+```java
+SwingKeyboardPane keyboard = KeyBoardWindowBuilder.create()
+    .initLocale(Locale.ENGLISH)
+    .layer(DefaultLayer.NUMBLOCK)
+    .buildPane();
+DockedKeyboard.attach(frame, keyboard);
 ```
 
 ## License
-[BSD 3-Clause License](http://opensource.org/licenses/BSD-3-Clause)
+
+[BSD 3-Clause License](LICENSE.txt)

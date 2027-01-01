@@ -1,4 +1,4 @@
-/* Copyright (c) 2025-2000 comtel2000 (BSD 3-Clause) */
+/* Copyright (c) 2027 comtel2000 (BSD 3-Clause) */
 package org.comtel2000.swing.robot;
 
 import static java.awt.event.InputEvent.CTRL_DOWN_MASK;
@@ -9,7 +9,7 @@ import static java.awt.event.KeyEvent.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import javax.swing.*;
-import org.comtel2000.keyboard.robot.IRobot;
+import org.comtel2000.keyboard.core.IRobot;
 import org.slf4j.LoggerFactory;
 
 /*******************************************************************************
@@ -57,6 +57,19 @@ public class AWTRobotHandler implements IRobot {
   public void sendToComponent(Object source, final char ch, final boolean ctrl) {
     logger.trace("fire: {}", ch);
     SwingUtilities.invokeLater(() -> send(ch, ctrl));
+  }
+
+  @Override
+  public void sendTextToComponent(Object source, final String text, final boolean ctrl) {
+    if (text == null || text.isEmpty()) {
+      return;
+    }
+    logger.trace("fire text: {}", text);
+    SwingUtilities.invokeLater(() -> {
+      for (int i = 0; i < text.length(); i++) {
+        send(text.charAt(i), ctrl);
+      }
+    });
   }
 
   private void send(char ch, boolean ctrl) {

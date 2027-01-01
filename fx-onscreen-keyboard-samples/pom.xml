@@ -3,7 +3,7 @@
 	<parent>
 		<groupId>org.comtel2000</groupId>
 		<artifactId>fx-parent</artifactId>
-		<version>17.0.4-SNAPSHOT</version>
+		<version>21.0.0-SNAPSHOT</version>
 	</parent>
 
 	<artifactId>fx-onscreen-keyboard-samples</artifactId>
@@ -20,23 +20,19 @@
 	<dependencies>
 		<dependency>
 			<groupId>org.comtel2000</groupId>
-			<artifactId>fx-onscreen-keyboard</artifactId>
-			<version>${project.version}</version>
+			<artifactId>fx-onscreen-keyboard-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.comtel2000</groupId>
+			<artifactId>fx-onscreen-keyboard-ui</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.comtel2000</groupId>
 			<artifactId>fx-onscreen-keyboard-swing</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.openjfx</groupId>
-			<artifactId>javafx-swing</artifactId>
-			<version>${javafx.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.openjfx</groupId>
 			<artifactId>javafx-media</artifactId>
-			<version>${javafx.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.slf4j</groupId>
@@ -45,7 +41,6 @@
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-simple</artifactId>
-			<version>${slf4j.version}</version>
 		</dependency>
 	</dependencies>
 

@@ -3,6 +3,7 @@ name: Maven Release
 on:
   release:
     types: [ created ]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,22 +15,22 @@ jobs:
     name: Publish artifact via Central Portal
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.ref_name }}
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
         with:
-          java-version: 17
+          java-version: 21
           distribution: liberica
-          java-package: jdk+fx # optional (jdk, jre, jdk+fx or jre+fx) - defaults to jdk
+          java-package: jdk+fx
           cache: maven
           server-id: central
-          server-username: MAVEN_USERNAME # env variable for username in deploy
-          server-password: MAVEN_CENTRAL_TOKEN # env variable for token in deploy
-          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }} # Value of the GPG private key to import
-          gpg-passphrase: MAVEN_GPG_PASSPHRASE # env variable for GPG private key passphrase
+          server-username: MAVEN_USERNAME
+          server-password: MAVEN_CENTRAL_TOKEN
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          gpg-passphrase: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
       - name: Publish artifact
         run: mvn -B clean deploy -DskipTests -P release
         env:

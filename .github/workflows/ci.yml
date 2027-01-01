@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ "dev" ]
+    branches: [ "main" ]
   pull_request:
-    branches: [ "dev" ]
+    branches: [ "main" ]
 
 jobs:
   build:
@@ -12,21 +12,21 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        java-version: [17, 21, 25]
+        java-version: [21, 25]
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up JDK ${{ matrix.java-version }}
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: ${{ matrix.java-version }}
         distribution: liberica
-        java-package: jdk+fx # optional (jdk, jre, jdk+fx or jre+fx) - defaults to jdk
+        java-package: jdk+fx
         cache: maven
-    - name: Build with Maven
-      run: mvn -B test --file pom.xml
+    - name: Build and verify with Maven
+      run: xvfb-run -a mvn -B clean verify
     - name: Upload test logs on failure
       if: failure()
       uses: actions/upload-artifact@v4
       with:
-        name: test-logs
-        path: target/surefire-reports/**
+        name: test-logs-jdk${{ matrix.java-version }}
+        path: "**/target/surefire-reports/**"
