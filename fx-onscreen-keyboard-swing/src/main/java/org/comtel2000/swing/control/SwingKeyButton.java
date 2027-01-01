@@ -291,32 +291,36 @@ public class SwingKeyButton extends JButton {
 
     switch (iconKind) {
       case BACK_SPACE -> {
-        int bw = Math.min(20, Math.max(12, w / 3));
-        int bh = Math.min(13, Math.max(8, h / 3));
+        int bw = Math.min((int) Math.round(20 * scale), Math.max(10, w / 2));
+        int bh = Math.min((int) Math.round(13 * scale), Math.max(8, h / 2));
+        int tipW = Math.max(4, (int) Math.round(5 * scale));
         int left = cx - bw / 2;
         int right = cx + bw / 2;
         int top = cy - bh / 2;
         int bot = cy + bh / 2;
         Path2D box = new Path2D.Float();
-        box.moveTo(left + 5, top);
+        box.moveTo(left + tipW, top);
         box.lineTo(right, top);
         box.lineTo(right, bot);
-        box.lineTo(left + 5, bot);
+        box.lineTo(left + tipW, bot);
         box.lineTo(left, cy);
         box.closePath();
         g2.draw(box);
         int xOff = Math.max(2, bh / 4);
-        g2.drawLine(cx - xOff + 2, cy - xOff, cx + xOff + 2, cy + xOff);
-        g2.drawLine(cx + xOff + 2, cy - xOff, cx - xOff + 2, cy + xOff);
+        int xShift = Math.max(1, (int) Math.round(2 * scale));
+        g2.drawLine(cx - xOff + xShift, cy - xOff, cx + xOff + xShift, cy + xOff);
+        g2.drawLine(cx + xOff + xShift, cy - xOff, cx - xOff + xShift, cy + xOff);
       }
       case SHIFT, SHIFT_ACTIVE -> {
-        int s = Math.min(8, Math.max(5, h / 5));
+        int s = Math.min((int) Math.round(8 * scale), Math.max(5, h / 3));
+        int stemTrim = Math.max(1, (int) Math.round(2 * scale));
+        int baseGap = Math.max(1, (int) Math.round(1 * scale));
         Path2D arrow = new Path2D.Float();
         arrow.moveTo(cx, cy - s);
         arrow.lineTo(cx + s, cy);
         arrow.lineTo(cx + s / 2.0, cy);
-        arrow.lineTo(cx + s / 2.0, cy + s - 2);
-        arrow.lineTo(cx - s / 2.0, cy + s - 2);
+        arrow.lineTo(cx + s / 2.0, cy + s - stemTrim);
+        arrow.lineTo(cx - s / 2.0, cy + s - stemTrim);
         arrow.lineTo(cx - s / 2.0, cy);
         arrow.lineTo(cx - s, cy);
         arrow.closePath();
@@ -325,15 +329,16 @@ public class SwingKeyButton extends JButton {
         } else {
           g2.draw(arrow);
         }
-        g2.drawLine(cx - s / 2, cy + s + 1, cx + s / 2, cy + s + 1);
+        g2.drawLine(cx - s / 2, cy + s + baseGap, cx + s / 2, cy + s + baseGap);
       }
       case CLOSE -> {
-        int r = Math.min(7, Math.max(5, h / 6));
-        g2.draw(new Arc2D.Double(cx - r, cy - r + 1, r * 2.0, r * 2.0, 130, 280, Arc2D.OPEN));
-        g2.drawLine(cx, cy - r - 1, cx, cy + 1);
+        int r = Math.min((int) Math.round(7 * scale), Math.max(5, h / 3));
+        int yOff = Math.max(1, (int) Math.round(1 * scale));
+        g2.draw(new Arc2D.Double(cx - r, cy - r + yOff, r * 2.0, r * 2.0, 130, 280, Arc2D.OPEN));
+        g2.drawLine(cx, cy - r - yOff, cx, cy + yOff);
       }
       case SPACE_MOVE -> {
-        int s = Math.min(7, Math.max(5, Math.min(w, h) / 5));
+        int s = Math.min((int) Math.round(7 * scale), Math.max(5, Math.min(w, h) / 3));
         g2.drawLine(cx - s, cy, cx + s, cy);
         g2.drawLine(cx, cy - s, cx, cy + s);
         int tip = Math.max(2, s / 3);
@@ -347,18 +352,21 @@ public class SwingKeyButton extends JButton {
         g2.drawLine(cx, cy + s, cx + tip, cy + s - tip);
       }
       case ZOOM_IN, ZOOM_OUT -> {
-        int r = Math.min(7, Math.max(4, Math.min(w, h) / 5));
-        int gx = cx - 2;
-        int gy = cy - 2;
+        int r = Math.min((int) Math.round(7 * scale), Math.max(4, Math.min(w, h) / 3));
+        int shift = Math.max(1, (int) Math.round(2 * scale));
+        int handle = Math.max(3, (int) Math.round(4 * scale));
+        int plus = Math.max(2, (int) Math.round(3 * scale));
+        int gx = cx - shift;
+        int gy = cy - shift;
         g2.drawOval(gx - r, gy - r, r * 2, r * 2);
-        g2.drawLine(gx + r - 1, gy + r - 1, gx + r + 4, gy + r + 4);
-        g2.drawLine(gx - 3, gy, gx + 3, gy);
+        g2.drawLine(gx + r - 1, gy + r - 1, gx + r + handle, gy + r + handle);
+        g2.drawLine(gx - plus, gy, gx + plus, gy);
         if (iconKind == IconKind.ZOOM_IN) {
-          g2.drawLine(gx, gy - 3, gx, gy + 3);
+          g2.drawLine(gx, gy - plus, gx, gy + plus);
         }
       }
       case ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT -> {
-        int s = Math.min(6, Math.max(4, Math.min(w, h) / 5));
+        int s = Math.min((int) Math.round(6 * scale), Math.max(4, Math.min(w, h) / 3));
         Path2D tri = new Path2D.Float();
         switch (iconKind) {
           case ARROW_UP -> {

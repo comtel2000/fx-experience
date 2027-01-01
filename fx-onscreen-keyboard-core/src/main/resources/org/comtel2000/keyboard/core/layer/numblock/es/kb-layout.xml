@@ -12,7 +12,7 @@
 		<Key codes="105" keyLabel="i" />
 		<Key codes="111,246,245,244,243,242,248" keyLabel="o" />
 		<Key codes="112" keyLabel="p" />
-		<Key codes="-5" keyLabel="!" keyLabelStyle=".font-fxkeyboard" repeatable="true" keyWidth="66"/>
+		<Key codes="-5" keyLabel="!" keyLabelStyle=".font-fxkeyboard" repeatable="true" keyWidth="66" />
 		<Key codes="" keyWidth="6" />
 		<Key codes="55" keyLabel="7" />
 		<Key codes="56" keyLabel="8" />

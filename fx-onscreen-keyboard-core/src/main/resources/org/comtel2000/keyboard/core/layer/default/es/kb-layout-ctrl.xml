@@ -12,7 +12,7 @@
 		<Key codes="-119" keyLabel="F8" keyLabelStyle=".small-style" />
 		<Key codes="-120" keyLabel="F9" keyLabelStyle=".small-style" />
 		<Key codes="-121" keyLabel="F10" keyLabelStyle=".small-style" />
-		<Key codes="-5" keyLabel="!" keyLabelStyle=".font-fxkeyboard" repeatable="true" keyWidth="66"/>
+		<Key codes="-5" keyLabel="!" keyLabelStyle=".font-fxkeyboard" repeatable="true" keyWidth="66" />
 	</Row>
 
 	<Row>

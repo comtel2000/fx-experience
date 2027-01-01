@@ -13,7 +13,7 @@
 		<Key codes="56" keyLabel="8" />
 		<Key codes="57" keyLabel="9" />
 		<Key codes="48" keyLabel="0" />
-		<Key codes="-5" keyLabel="!" keyLabelStyle=".font-fxkeyboard" repeatable="true" keyWidth="66"/>
+		<Key codes="-5" keyLabel="!" keyLabelStyle=".font-fxkeyboard" repeatable="true" keyWidth="66" />
 	</Row>
 	<Row>
 		<Key codes="" keyWidth="0" />
