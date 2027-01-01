@@ -56,14 +56,14 @@
 	</Row>
 
 	<Row rowEdgeFlags="bottom">
-		<Key codes="-6" keyLabel="CTRL" keyLabelStyle=".small-style" keyWidth="56" />
+		<Key codes="-6" keyLabel="CTRL" keyLabelStyle=".small-style" keyWidth="68" />
 		<Key codes="-2" keyLabel="?&#x26;#" keyLabelStyle=".small-style" keyWidth="54" />
 		<Key codes="-7" keyLabel="EN" keyLabelStyle=".small-style" keyWidth="44" />
 		<Key codes="64" keyLabel="@" keyWidth="44" />
 		<Key codes="32" keyLabel="3" keyLabelStyle=".font-fxkeyboard-alpha" movable="true" keyWidth="214" repeatable="true" />
 		<Key codes="-12" keyLabel="&#x25C4;" keyLabelStyle=".small-style" keyWidth="44" repeatable="true" />
 		<Key codes="-13" keyLabel="&#x25BA;" keyLabelStyle=".small-style" keyWidth="44" repeatable="true" />
-		<Key codes="-3" keyLabel="2" keyLabelStyle=".font-fxkeyboard" keyWidth="62" />
+		<Key codes="-3" keyLabel="2" keyLabelStyle=".font-fxkeyboard" keyWidth="50" />
 		<Key codes="" keyWidth="14" />
 		<Key codes="45" keyLabel="-" />
 		<Key codes="48" keyLabel="0" />

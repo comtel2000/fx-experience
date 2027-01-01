@@ -13,7 +13,7 @@
 		<Key codes="180" keyLabel="´" />
 		<Key codes="123" keyLabel="{" />
 		<Key codes="125" keyLabel="}" />
-		<Key codes="-5" keyLabel="!" keyLabelStyle=".font-fxkeyboard" repeatable="true" keyWidth="66"/>
+		<Key codes="-5" keyLabel="!" keyLabelStyle=".font-fxkeyboard" repeatable="true" keyWidth="66" />
 		<Key codes="" keyWidth="6" />
 		<Key codes="55" keyLabel="7" />
 		<Key codes="56" keyLabel="8" />
