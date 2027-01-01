@@ -6,8 +6,10 @@ import static org.comtel2000.keyboard.core.StandardKeyCode.*;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Window;
 import java.awt.event.KeyEvent;
@@ -23,15 +25,20 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.ServiceLoader;
 import java.util.function.BiConsumer;
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
+import org.comtel2000.keyboard.core.CompositionResult;
 import org.comtel2000.keyboard.core.DefaultLayer;
 import org.comtel2000.keyboard.core.IRobot;
+import org.comtel2000.keyboard.core.InputMethodEngine;
 import org.comtel2000.keyboard.core.KeyboardLocaleManager;
 import org.comtel2000.keyboard.core.KeyboardTheme;
 import org.comtel2000.keyboard.core.KeyboardType;
@@ -58,9 +65,16 @@ public class SwingKeyboardPane extends JPanel {
   private static final Color LIGHT_PANEL_BG = new Color(0xE5, 0xE7, 0xEB);
   private static final Color LIGHT_PANEL_BORDER = new Color(0xCB, 0xD5, 0xE1);
 
+  private static final int CANDIDATE_PAGE_SIZE = 7;
+
   private final transient KeyboardLocaleManager localeManager = new KeyboardLocaleManager();
   private final transient KeyboardLayoutParser layoutParser = new KeyboardLayoutParser();
   private final transient List<IRobot> robots = new ArrayList<>();
+  private final transient List<InputMethodEngine> imeEngines = new ArrayList<>();
+  private final JPanel candidateBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
+  private transient InputMethodEngine activeIme;
+  private int candidatePage;
+  private transient CompositionResult lastComposition = CompositionResult.EMPTY;
   private final Map<KeyboardType, JPanel> typePanelMap = new EnumMap<>(KeyboardType.class);
   private final Map<KeyboardType, URL> typeUrlMap = new EnumMap<>(KeyboardType.class);
 
@@ -98,6 +112,11 @@ public class SwingKeyboardPane extends JPanel {
     setOpaque(false);
     setBorder(new EmptyBorder(8, 8, 8, 8));
     loadIconFont();
+    for (InputMethodEngine engine : ServiceLoader.load(InputMethodEngine.class)) {
+      imeEngines.add(engine);
+    }
+    candidateBar.setOpaque(false);
+    candidateBar.setVisible(false);
     addMouseWheelListener(e -> {
       double next = scale + (e.getWheelRotation() < 0 ? scaleOffset : -scaleOffset);
       if (next >= minScale && next <= maxScale) {
@@ -141,9 +160,11 @@ public class SwingKeyboardPane extends JPanel {
     if (robots.isEmpty()) {
       robots.add(new AWTRobotHandler());
     }
+    resetComposition();
     localeManager.setLayer(layer);
     localeManager.setLayerPath(layerPath);
     Map<KeyboardType, URL> urls = localeManager.resolveLayouts(locale);
+    updateActiveIme(localeManager.getActiveLocale());
     typePanelMap.clear();
     typeUrlMap.clear();
     typeUrlMap.putAll(urls);
@@ -175,12 +196,14 @@ public class SwingKeyboardPane extends JPanel {
       if (newLocale == null || newLocale.equals(localeManager.getActiveLocale())) {
         return;
       }
+      resetComposition();
       localeManager.setLayer(layer);
       localeManager.setLayerPath(layerPath);
       Map<KeyboardType, URL> urls = localeManager.resolveLayouts(newLocale);
       if (urls.isEmpty()) {
         return;
       }
+      updateActiveIme(localeManager.getActiveLocale());
       typePanelMap.clear();
       typeUrlMap.clear();
       typeUrlMap.putAll(urls);
@@ -196,11 +219,20 @@ public class SwingKeyboardPane extends JPanel {
       return;
     }
     try {
+      Locale current =
+          localeManager.getActiveLocale() != null ? localeManager.getActiveLocale() : locale;
       this.layer = newLayer;
       this.layerPath = null;
       localeManager.reset();
+      resetComposition();
+      localeManager.setLayer(layer);
+      Map<KeyboardType, URL> urls = localeManager.resolveLayouts(current);
+      updateActiveIme(localeManager.getActiveLocale());
+      typePanelMap.clear();
+      typeUrlMap.clear();
+      typeUrlMap.putAll(urls);
       activeType = null;
-      load();
+      setKeyboardType(KeyboardType.TEXT);
     } catch (Exception e) {
       logger.error(e.getMessage(), e);
     }
@@ -221,6 +253,9 @@ public class SwingKeyboardPane extends JPanel {
   public void setKeyboardType(KeyboardType type) {
     if (type == null || type.equals(activeType)) {
       return;
+    }
+    if (type != KeyboardType.TEXT && type != KeyboardType.TEXT_SHIFT) {
+      commitComposition();
     }
     activeType = type;
     JPanel panel;
@@ -270,6 +305,7 @@ public class SwingKeyboardPane extends JPanel {
     }
     if (panel != null) {
       removeAll();
+      add(candidateBar, BorderLayout.NORTH);
       JPanel wrapper = new JPanel(new GridBagLayout());
       wrapper.setOpaque(false);
       wrapper.add(panel);
@@ -388,6 +424,11 @@ public class SwingKeyboardPane extends JPanel {
       }
     }
     if (button.getKeyCode() == LOCALE_SWITCH) {
+      Locale active =
+          localeManager.getActiveLocale() != null ? localeManager.getActiveLocale() : locale;
+      if (active != null && !active.getLanguage().isEmpty()) {
+        button.setText(active.getLanguage().toUpperCase(Locale.ENGLISH));
+      }
       for (Locale l : localeManager.getAvailableLocales().keySet()) {
         button.addExtKeyCode(LOCALE_SWITCH, l.getLanguage().toUpperCase(Locale.ENGLISH));
       }
@@ -593,6 +634,36 @@ public class SwingKeyboardPane extends JPanel {
   }
 
   public void sendToComponent(char ch, boolean ctrl) {
+    if (activeIme != null && !control && !symbol) {
+      if (ch == KeyEvent.VK_BACK_SPACE) {
+        CompositionResult res = activeIme.backspace();
+        if (res.consumed()) {
+          updateCandidateBar(res);
+          return;
+        }
+      } else if ((ch == KeyEvent.VK_SPACE || ch == KeyEvent.VK_ENTER)
+          && (!lastComposition.composing().isEmpty() || !lastComposition.candidates().isEmpty())) {
+        String committed =
+            !lastComposition.candidates().isEmpty()
+                ? lastComposition.candidates().get(0)
+                : activeIme.commitAll();
+        activeIme.reset();
+        updateCandidateBar(CompositionResult.EMPTY);
+        sendTextToComponent(committed, false);
+        return;
+      } else if (ctrl) {
+        commitComposition();
+      } else {
+        CompositionResult res = activeIme.processKey(ch);
+        if (res.consumed()) {
+          if (!res.committed().isEmpty()) {
+            sendTextToComponent(res.committed(), false);
+          }
+          updateCandidateBar(res);
+          return;
+        }
+      }
+    }
     if (ctrl) {
       switch (Character.toUpperCase(ch)) {
         case KeyEvent.VK_MINUS -> {
@@ -739,8 +810,167 @@ public class SwingKeyboardPane extends JPanel {
     for (JPanel panel : typePanelMap.values()) {
       applyThemeToContainer(panel, this.theme);
     }
+    if (candidateBar.isVisible()) {
+      renderCandidateBar();
+    }
     firePropertyChange("theme", oldTheme, this.theme);
     repaint();
+  }
+
+  public void addInputMethodEngine(InputMethodEngine engine) {
+    if (engine != null && !imeEngines.contains(engine)) {
+      imeEngines.add(engine);
+      localeManager.registerInputMethodEngine(engine);
+      typePanelMap.clear();
+      Locale active =
+          localeManager.getActiveLocale() != null ? localeManager.getActiveLocale() : locale;
+      updateActiveIme(active);
+      KeyboardType current = activeType;
+      if (current != null && !typeUrlMap.isEmpty()) {
+        activeType = null;
+        setKeyboardType(current);
+      }
+    }
+  }
+
+  private void updateActiveIme(Locale targetLocale) {
+    InputMethodEngine matched = null;
+    if (targetLocale != null) {
+      for (InputMethodEngine engine : imeEngines) {
+        if (engine.supports(targetLocale)) {
+          matched = engine;
+          break;
+        }
+      }
+    }
+    if (activeIme != matched) {
+      resetComposition();
+      activeIme = matched;
+    }
+  }
+
+  public void resetComposition() {
+    if (activeIme != null) {
+      activeIme.reset();
+    }
+    candidatePage = 0;
+    lastComposition = CompositionResult.EMPTY;
+    candidateBar.removeAll();
+    candidateBar.setVisible(false);
+    revalidate();
+    repaint();
+    if (layoutChangeListener != null) {
+      layoutChangeListener.run();
+    }
+  }
+
+  private void commitComposition() {
+    if (activeIme != null
+        && (!lastComposition.composing().isEmpty() || !lastComposition.candidates().isEmpty())) {
+      String committed = activeIme.commitAll();
+      updateCandidateBar(CompositionResult.EMPTY);
+      if (!committed.isEmpty()) {
+        sendTextToComponent(committed, false);
+      }
+    }
+  }
+
+  private void updateCandidateBar(CompositionResult result) {
+    lastComposition = result != null ? result : CompositionResult.EMPTY;
+    candidatePage = 0;
+    renderCandidateBar();
+  }
+
+  private void renderCandidateBar() {
+    candidateBar.removeAll();
+    String composing = lastComposition.composing();
+    List<String> candidates = lastComposition.candidates();
+    boolean hasContent =
+        (composing != null && !composing.isEmpty())
+            || (candidates != null && !candidates.isEmpty());
+    if (!hasContent) {
+      candidateBar.setVisible(false);
+      revalidate();
+      repaint();
+      if (layoutChangeListener != null) {
+        layoutChangeListener.run();
+      }
+      return;
+    }
+
+    boolean light = theme == KeyboardTheme.LIGHT;
+    Color textColor = light ? new Color(0x3C, 0x40, 0x43) : Color.WHITE;
+    Color btnBg = light ? Color.WHITE : new Color(0x7E, 0x80, 0x83);
+    Color btnBorder = light ? new Color(0xCB, 0xD5, 0xE1) : new Color(0x46, 0x47, 0x49);
+
+    if (composing != null && !composing.isEmpty()) {
+      JLabel composingLabel = new JLabel(composing);
+      composingLabel.setForeground(textColor);
+      composingLabel.setFont(baseFont.deriveFont(Font.BOLD));
+      composingLabel.setBorder(new EmptyBorder(2, 6, 2, 6));
+      candidateBar.add(composingLabel);
+    }
+
+    if (candidates != null && !candidates.isEmpty()) {
+      int total = candidates.size();
+      int from = candidatePage * CANDIDATE_PAGE_SIZE;
+      if (from >= total) {
+        candidatePage = 0;
+        from = 0;
+      }
+      int to = Math.min(total, from + CANDIDATE_PAGE_SIZE);
+
+      if (candidatePage > 0) {
+        JButton prevBtn = createCandidateButton("◄", btnBg, textColor, btnBorder);
+        prevBtn.addActionListener(e -> {
+          candidatePage--;
+          renderCandidateBar();
+        });
+        candidateBar.add(prevBtn);
+      }
+
+      for (int i = from; i < to; i++) {
+        String candidate = candidates.get(i);
+        JButton candBtn = createCandidateButton(candidate, btnBg, textColor, btnBorder);
+        candBtn.addActionListener(e -> {
+          sendTextToComponent(candidate, false);
+          resetComposition();
+        });
+        candidateBar.add(candBtn);
+      }
+
+      if (to < total) {
+        JButton nextBtn = createCandidateButton("►", btnBg, textColor, btnBorder);
+        nextBtn.addActionListener(e -> {
+          candidatePage++;
+          renderCandidateBar();
+        });
+        candidateBar.add(nextBtn);
+      }
+    }
+
+    candidateBar.setVisible(true);
+    revalidate();
+    repaint();
+    if (layoutChangeListener != null) {
+      layoutChangeListener.run();
+    }
+  }
+
+  private JButton createCandidateButton(String text, Color bg, Color fg, Color border) {
+    JButton button = new JButton(text);
+    button.setFocusable(false);
+    button.setRequestFocusEnabled(false);
+    button.setFocusPainted(false);
+    button.setFont(baseFont);
+    button.setBackground(bg);
+    button.setForeground(fg);
+    button.setOpaque(true);
+    button.setMargin(new Insets(2, 8, 2, 8));
+    button.setBorder(
+        BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(border), new EmptyBorder(2, 8, 2, 8)));
+    return button;
   }
 
   private static void applyThemeToContainer(java.awt.Container container, KeyboardTheme theme) {

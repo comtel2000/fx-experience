@@ -12,4 +12,6 @@ module fx.onscreen.keyboard {
 
   provides org.comtel2000.keyboard.core.IRobot with
       org.comtel2000.keyboard.robot.FXRobotHandler;
+
+  uses org.comtel2000.keyboard.core.InputMethodEngine;
 }

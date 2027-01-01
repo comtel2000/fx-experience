@@ -115,6 +115,12 @@ public class DockedKeyboard {
         if (!"permanentFocusOwner".equals(evt.getPropertyName())) {
           return;
         }
+        if (evt.getOldValue() != evt.getNewValue()) {
+          getKeyboard().resetComposition();
+          if (fallbackWindow != null) {
+            fallbackWindow.getKeyboardPane().resetComposition();
+          }
+        }
         Object newValue = evt.getNewValue();
         if (newValue instanceof JTextComponent textComp) {
           JComboBox<?> combo = textComp.getParent() instanceof JComboBox<?> cb ? cb : null;

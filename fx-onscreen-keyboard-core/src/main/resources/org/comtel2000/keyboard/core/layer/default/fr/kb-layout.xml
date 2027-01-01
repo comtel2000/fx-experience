@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Keyboard keyWidth="48" keyHeight="44" horizontalGap="6" verticalGap="6">
+	<Row>
+		<Key codes="97,224,226,230,228" keyLabel="a" />
+		<Key codes="122" keyLabel="z" />
+		<Key codes="101,233,232,234,235" keyLabel="e" />
+		<Key codes="114" keyLabel="r" />
+		<Key codes="116" keyLabel="t" />
+		<Key codes="121,255" keyLabel="y" />
+		<Key codes="117,249,251,252" keyLabel="u" />
+		<Key codes="105,238,239" keyLabel="i" />
+		<Key codes="111,244,339,246" keyLabel="o" />
+		<Key codes="112" keyLabel="p" />
+		<Key codes="-5" keyLabel="!" keyLabelStyle=".font-fxkeyboard" keyWidth="64" repeatable="true" />
+	</Row>
+
+	<Row>
+		<Key codes="" keyWidth="26" />
+		<Key codes="113" keyLabel="q" />
+		<Key codes="115,223" keyLabel="s" />
+		<Key codes="100" keyLabel="d" />
+		<Key codes="102" keyLabel="f" />
+		<Key codes="103" keyLabel="g" />
+		<Key codes="104" keyLabel="h" />
+		<Key codes="106" keyLabel="j" />
+		<Key codes="107" keyLabel="k" />
+		<Key codes="108" keyLabel="l" />
+		<Key codes="-9" keyLabel="ENTER" keyLabelStyle=".small-style" keyWidth="86" />
+	</Row>
+
+	<Row>
+		<Key codes="-1" keyLabel="I" keyLabelStyle=".font-fxkeyboard" keyWidth="56" modifier="true" sticky="true" />
+		<Key codes="119" keyLabel="w" />
+		<Key codes="120" keyLabel="x" />
+		<Key codes="99,231" keyLabel="c" />
+		<Key codes="118" keyLabel="v" />
+		<Key codes="98" keyLabel="b" />
+		<Key codes="110,241" keyLabel="n" />
+		<Key codes="109" keyLabel="m" />
+		<Key codes="44" keyLabel="," />
+		<Key codes="46" keyLabel="." />
+		<Key codes="-4" keyLabel="TAB" keyLabelStyle=".small-style" keyWidth="56" />
+	</Row>
+
+	<Row rowEdgeFlags="bottom">
+		<Key codes="-2" keyLabel="123" keyLabelStyle=".small-style" keyWidth="72" />
+		<Key codes="-7" keyLabel="FR" keyLabelStyle=".small-style" keyWidth="54" />
+		<Key codes="32" keyLabel="3" keyLabelStyle=".font-fxkeyboard-alpha" movable="true" keyWidth="338" repeatable="true" />
+		<Key codes="-6" keyLabel="CTRL" keyLabelStyle=".small-style" keyWidth="68" />
+		<Key codes="-3" keyLabel="2" keyLabelStyle=".font-fxkeyboard" keyWidth="48" />
+	</Row>
+</Keyboard>

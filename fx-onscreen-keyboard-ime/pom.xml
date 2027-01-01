@@ -1,0 +1,33 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.comtel2000</groupId>
+		<artifactId>fx-parent</artifactId>
+		<version>21.0.0-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>fx-onscreen-keyboard-ime</artifactId>
+	<packaging>jar</packaging>
+
+	<name>fx-onscreen-keyboard-ime</name>
+	<description>Optional CJK (Korean Hangul, Japanese Kana, Chinese Pinyin) InputMethodEngine implementations</description>
+	<url>http://comtel2000.org</url>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.comtel2000</groupId>
+			<artifactId>fx-onscreen-keyboard-core</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-engine</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+		</dependency>
+	</dependencies>
+
+</project>

@@ -9,22 +9,40 @@ Lightweight, high-performance **Java 21** virtual on-screen keyboard library wit
 ## Highlights in 21.x
 
 - **Modular Java 21 Architecture (JPMS)**:
-  - `fx-onscreen-keyboard-core`: Pure Java 21 layout model, zero-dependency XML parser ([XML Layout Guide](XML_LAYOUT_GUIDE.md)), locale/layer discovery, and `IRobot` contract (**zero UI/XML module dependencies**).
+  - `fx-onscreen-keyboard-core`: Pure Java 21 layout model, zero-dependency XML parser ([XML Layout Guide](XML_LAYOUT_GUIDE.md)), locale/layer discovery, `InputMethodEngine` SPI, and `IRobot` contract (**zero UI/XML module dependencies**).
+  - `fx-onscreen-keyboard-ime`: Optional CJK IME module (**Korean** 2-Bulsik Hangul, **Japanese** Romaji → Hiragana/Katakana, **Chinese** Pinyin → Hanzi) discovered automatically via `ServiceLoader`, with a theme-aware Candidate Bar in both JavaFX and Swing.
   - `fx-onscreen-keyboard-ui`: OpenJFX 21 controls, floating `KeyBoardPopup`, in-window `DockedKeyboard`, text input skins, and CSS themes.
   - `fx-onscreen-keyboard-swing`: Pure Java Swing (`java.desktop`) `SwingKeyboardPane`, floating `KeyBoardWindow`, in-window `DockedKeyboard`, and AWT/Robot handlers (**zero JavaFX dependencies**).
   - `fx-onscreen-keyboard-bom`: Flattened Maven Bill of Materials (`pom`) managing all `org.comtel2000` keyboard artifacts.
+- **Multi-Language & Optional CJK IME Support**:
+  - Built-in layouts for `en`, `de`, `es`, `fr`, `it`, `pl`, `pt`, `sv`, and `tr` across both `DEFAULT` and `NUMBLOCK` layers, plus optional `ko`, `ja`, and `zh` via `fx-onscreen-keyboard-ime`.
 - **Floating (Default) & In-Window Docked Mode (`DockedKeyboard`)**:
   - **Floating (Default)**: Detached top-level `KeyBoardPopup` (JavaFX) / `KeyBoardWindow` (Swing) positioned near the focused control and freely draggable via the spacebar.
   - **Docked**: `DockedKeyboard` embeds centered at the bottom of a JavaFX `Scene` or Swing `RootPaneContainer` inside a scrollable viewport that never covers input fields, automatically scrolls focused controls into view, and supports an optional floating popup fallback for dialogs and secondary windows.
 - **Touch-Screen Optimized**:
   - Touch-friendly `48x44` keycaps (`6px` gaps) with pinch/scroll scaling (`0.7x`–`5.0x`), `DARK` / `LIGHT` themes, long-press extended character popups, hold-to-repeat keys, `TAB` key access, and drag-to-move spacebar without unintended space input.
 
+## Sample Themes & Layouts
+
+**Dark Theme (`KeyboardTheme.DARK`):**
+
+![Dark Theme](doc/theme_dark.png)
+
+**Light Theme (`KeyboardTheme.LIGHT`):**
+
+![Light Theme](doc/theme_light.png)
+
+**Control Layer (`KeyboardType.CTRL`):**
+
+![Control Layer](doc/num_block_ctrl.png)
+
 ## Modules
 
 | Module | Description |
 |---|---|
 | `fx-onscreen-keyboard-bom` | Maven BOM for `fx-onscreen-keyboard-*` artifacts |
-| `fx-onscreen-keyboard-core` | Pure Java 21 XML layout parser, model, locales, key codes, and `IRobot` |
+| `fx-onscreen-keyboard-core` | Pure Java 21 XML layout parser, model, locales, key codes, `InputMethodEngine` SPI, and `IRobot` |
+| `fx-onscreen-keyboard-ime` | Optional CJK IME module (`ko` Hangul, `ja` Romaji/Kana, `zh` Pinyin) loaded via `ServiceLoader` |
 | `fx-onscreen-keyboard-ui` | OpenJFX 21 keyboard controls, floating popup, and `DockedKeyboard` |
 | `fx-onscreen-keyboard-swing` | Pure Java Swing keyboard panel, floating `KeyBoardWindow`, and `DockedKeyboard` |
 | `fx-onscreen-keyboard-samples` | Demo applications ([JavaFX samples](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/fx) & [Swing samples](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/swing)) |
@@ -38,6 +56,7 @@ Lightweight, high-performance **Java 21** virtual on-screen keyboard library wit
 - **Swing Samples** ([`samples/swing`](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/swing)):
   - [`SwingDemo.java`](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/swing/SwingDemo.java) (`mise run run-swing` — floating default)
   - [`SwingDockedDemo.java`](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/swing/SwingDockedDemo.java) (`mise run run-swing-docked`)
+  - [`StandAloneApp.java`](fx-onscreen-keyboard-samples/src/main/java/org/comtel2000/samples/swing/StandAloneApp.java)
 
 Toolchain versions (Java 21 & Maven 3.9) are managed via [`mise.toml`](mise.toml):
 
@@ -83,6 +102,12 @@ Import the BOM and add either the JavaFX or pure Swing UI module:
 <dependency>
   <groupId>org.comtel2000</groupId>
   <artifactId>fx-onscreen-keyboard-swing</artifactId>
+</dependency>
+
+<!-- Optional: CJK Input Method Engines (ko, ja, zh) auto-discovered via ServiceLoader -->
+<dependency>
+  <groupId>org.comtel2000</groupId>
+  <artifactId>fx-onscreen-keyboard-ime</artifactId>
 </dependency>
 ```
 

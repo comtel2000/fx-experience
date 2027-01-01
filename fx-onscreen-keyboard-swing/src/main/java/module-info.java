@@ -9,4 +9,6 @@ module fx.onscreen.keyboard.swing {
 
   provides org.comtel2000.keyboard.core.IRobot with
       org.comtel2000.swing.robot.NativeAsciiRobotHandler;
+
+  uses org.comtel2000.keyboard.core.InputMethodEngine;
 }

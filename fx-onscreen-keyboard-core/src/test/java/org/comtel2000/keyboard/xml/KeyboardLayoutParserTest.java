@@ -129,7 +129,7 @@ class KeyboardLayoutParserTest {
         assertFalse(path.contains("//"), "Unexpected double slash in path: " + path);
       }
 
-      for (String lang : new String[] {"de", "es", "ru"}) {
+      for (String lang : new String[] {"de", "es", "fr", "pt", "it", "sv", "pl", "tr"}) {
         manager.setActiveLocale(null);
         Map<KeyboardType, URL> urls = manager.resolveLayouts(Locale.forLanguageTag(lang));
         URL textUrl = urls.get(KeyboardType.TEXT);
@@ -139,6 +139,32 @@ class KeyboardLayoutParserTest {
             ext.contains("/" + lang + "/kb-layout.xml"),
             "Expected locale-specific layout for " + lang + " but got " + ext);
         assertFalse(ext.contains("//" + lang), "Unexpected double slash in resolved URL: " + ext);
+      }
+
+      // Verify French AZERTY text and shift layouts include a/A, z/Z, q/Q, w/W
+      manager.setActiveLocale(null);
+      Map<KeyboardType, URL> frUrls = manager.resolveLayouts(Locale.FRENCH);
+      KeyboardLayoutParser parser = new KeyboardLayoutParser();
+      KeyboardLayout frText = parser.parse(frUrls.get(KeyboardType.TEXT));
+      String frLowerLabels =
+          frText.rows().stream()
+              .flatMap(r -> r.keys().stream())
+              .map(KeyDefinition::keyLabel)
+              .filter(l -> l != null && l.length() == 1)
+              .reduce("", String::concat);
+      for (char c : new char[] {'a', 'z', 'q', 'w'}) {
+        assertTrue(frLowerLabels.indexOf(c) >= 0, "Missing '" + c + "' in French TEXT " + layer);
+      }
+      KeyboardLayout frShift = parser.parse(frUrls.get(KeyboardType.TEXT_SHIFT));
+      String frUpperLabels =
+          frShift.rows().stream()
+              .flatMap(r -> r.keys().stream())
+              .map(KeyDefinition::keyLabel)
+              .filter(l -> l != null && l.length() == 1)
+              .reduce("", String::concat);
+      for (char c : new char[] {'A', 'Z', 'Q', 'W'}) {
+        assertTrue(
+            frUpperLabels.indexOf(c) >= 0, "Missing '" + c + "' in French TEXT_SHIFT " + layer);
       }
     }
   }

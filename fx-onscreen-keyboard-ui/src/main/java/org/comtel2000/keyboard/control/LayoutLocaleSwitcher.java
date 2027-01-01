@@ -71,6 +71,10 @@ class LayoutLocaleSwitcher {
         });
   }
 
+  void clearRegionCache() {
+    typeRegionMap.clear();
+  }
+
   private Region getRegion(KeyboardType type) {
     Region cached = typeRegionMap.get(type);
     if (cached != null) {

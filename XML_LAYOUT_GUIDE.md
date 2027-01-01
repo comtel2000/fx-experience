@@ -18,20 +18,31 @@ layer/
 │   ├── kb-layout-numeric.xml
 │   ├── kb-layout-email.xml
 │   ├── kb-layout-url.xml
-│   ├── de/                        # Locale-specific overrides (e.g. German)
-│   ├── es/                        # Spanish
-│   └── ru/                        # Russian
+│   ├── de/                        # Locale-specific overrides (German, Spanish, French, etc.)
+│   ├── es/
+│   ├── fr/
+│   ├── it/
+│   ├── pl/
+│   ├── pt/
+│   ├── sv/
+│   └── tr/
 └── numblock/                      # DefaultLayer.NUMBLOCK (with right-side numpad)
     ├── kb-layout*.xml             # English (fallback/default locale)
     ├── de/
     ├── es/
-    └── ru/
+    ├── fr/
+    ├── it/
+    ├── pl/
+    ├── pt/
+    ├── sv/
+    └── tr/
 ```
 
 ### Locale & File Resolution (`KeyboardLocaleManager`)
 
 - **Custom layer directory**: You can override the embedded layouts by setting `layerPath` (via `KeyBoardBuilder.layerPath(Path)` / `KeyBoardWindowBuilder.layerPath(Path)`).
-- **Locale discovery**: Subdirectories under the active layer folder are registered by language tag (for example `de`, `es`, `ru`). The root directory serves as `Locale.ENGLISH` fallback.
+- **Locale discovery**: Subdirectories under the active layer folder are registered by language tag (for example `de`, `es`, `fr`, `it`, `pl`, `pt`, `sv`, `tr`). The root directory serves as `Locale.ENGLISH` fallback.
+- **Optional IME locales (`InputMethodEngine` SPI)**: Providers discovered via `ServiceLoader<InputMethodEngine>` (such as `fx-onscreen-keyboard-ime` for `ko`, `ja`, `zh`) are automatically registered in `KeyboardLocaleManager`. An engine may supply its own XML layouts via `resolveLayouts(DefaultLayer)` (e.g., Korean 2-Bulsik under `fx-onscreen-keyboard-ime/src/main/resources/org/comtel2000/keyboard/ime/layer/`), while any omitted `KeyboardType`s (such as `ja` Romaji and `zh` Pinyin) automatically fall back to `Locale.ENGLISH` layouts and update the `LOCALE_SWITCH` (`-7`) button label to the active language code (`JA`, `ZH`, `KO`).
 - **Per-type fallback**: If a locale directory omits a specific layout file (for example `kb-layout-numeric.xml`), `KeyboardLocaleManager` automatically falls back to the root (`en`) file for that `KeyboardType`.
 
 ### `KeyboardType` to Filename Mapping
