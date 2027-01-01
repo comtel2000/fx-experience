@@ -651,7 +651,9 @@ public class SwingKeyboardPane extends JPanel {
         updateCandidateBar(CompositionResult.EMPTY);
         sendTextToComponent(committed, false);
         return;
-      } else if (!ctrl) {
+      } else if (ctrl) {
+        commitComposition();
+      } else {
         CompositionResult res = activeIme.processKey(ch);
         if (res.consumed()) {
           if (!res.committed().isEmpty()) {
@@ -818,6 +820,8 @@ public class SwingKeyboardPane extends JPanel {
   public void addInputMethodEngine(InputMethodEngine engine) {
     if (engine != null && !imeEngines.contains(engine)) {
       imeEngines.add(engine);
+      localeManager.registerInputMethodEngine(engine);
+      typePanelMap.clear();
       Locale active =
           localeManager.getActiveLocale() != null ? localeManager.getActiveLocale() : locale;
       updateActiveIme(active);
@@ -840,7 +844,7 @@ public class SwingKeyboardPane extends JPanel {
     }
   }
 
-  private void resetComposition() {
+  public void resetComposition() {
     if (activeIme != null) {
       activeIme.reset();
     }

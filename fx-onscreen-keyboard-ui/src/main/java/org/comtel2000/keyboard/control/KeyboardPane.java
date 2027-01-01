@@ -385,7 +385,9 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
         updateCandidateBar(CompositionResult.EMPTY);
         sendTextToComponent(committed, false);
         return;
-      } else if (!ctrl) {
+      } else if (ctrl) {
+        commitComposition();
+      } else {
         CompositionResult res = activeIme.processKey(ch);
         if (res.consumed()) {
           if (!res.committed().isEmpty()) {
@@ -437,7 +439,13 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
   }
 
   public void addInputMethodEngine(InputMethodEngine engine) {
-    imeEngines.add(Objects.requireNonNull(engine));
+    Objects.requireNonNull(engine);
+    if (!imeEngines.contains(engine)) {
+      imeEngines.add(engine);
+    }
+    localeManager.registerInputMethodEngine(engine);
+    keyboardLocalesSupplier.reset();
+    layoutCache.clear();
     updateActiveIme(getActiveLocale());
   }
 
@@ -454,7 +462,7 @@ public class KeyboardPane extends Region implements EventHandler<KeyButtonEvent>
     }
   }
 
-  private void resetComposition() {
+  public void resetComposition() {
     if (activeIme != null) {
       activeIme.reset();
     }

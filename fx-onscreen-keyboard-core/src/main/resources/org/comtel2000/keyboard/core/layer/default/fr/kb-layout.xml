@@ -2,8 +2,8 @@
 
 <Keyboard keyWidth="48" keyHeight="44" horizontalGap="6" verticalGap="6">
 	<Row>
-		<Key codes="113" keyLabel="q" />
-		<Key codes="119" keyLabel="w" />
+		<Key codes="97,224,226,230,228" keyLabel="a" />
+		<Key codes="122" keyLabel="z" />
 		<Key codes="101,233,232,234,235" keyLabel="e" />
 		<Key codes="114" keyLabel="r" />
 		<Key codes="116" keyLabel="t" />

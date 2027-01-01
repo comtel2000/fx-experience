@@ -108,14 +108,14 @@ class SwingKeyboardPaneTest {
     assertNotNull(afterLayerLocaleBtn);
     assertEquals("DE", afterLayerLocaleBtn.getText());
 
-    // Register a test IME for German and verify composition, commit on SYMBOL, and reset on locale
-    // switch
+    // Register a custom IME for a brand-new locale ("vi") and verify it can be selected
+    Locale customLocale = Locale.forLanguageTag("vi");
     StringBuilder buf = new StringBuilder();
     pane.addInputMethodEngine(
         new InputMethodEngine() {
           @Override
           public Locale getLocale() {
-            return Locale.GERMAN;
+            return customLocale;
           }
 
           @Override
@@ -148,19 +148,27 @@ class SwingKeyboardPaneTest {
           }
         });
 
+    pane.switchLocale(customLocale);
+    assertEquals("VI", findButtonByKeyCode(pane, StandardKeyCode.LOCALE_SWITCH).getText());
+
     pane.sendToComponent('a', false);
     pane.sendToComponent('b', false);
     assertTrue(sent.isEmpty(), "Composing keys should be held by IME until committed");
 
+    // Pressing TAB commits composition BEFORE dispatching TAB so text doesn't leak to next field
+    pane.sendToComponent((char) java.awt.event.KeyEvent.VK_TAB, true);
+    assertEquals(List.of("ab", "\t"), sent);
+
     // Leaving TEXT for SYMBOL should commit active composition
+    pane.sendToComponent('x', false);
     pane.setKeyboardType(KeyboardType.SYMBOL);
-    assertEquals(List.of("ab"), sent);
+    assertEquals(List.of("ab", "\t", "x"), sent);
 
     // Switching locale should reset composition without committing
     pane.setKeyboardType(KeyboardType.TEXT);
     pane.sendToComponent('c', false);
     pane.switchLocale(Locale.ENGLISH);
-    assertEquals(List.of("ab"), sent);
+    assertEquals(List.of("ab", "\t", "x"), sent);
     assertEquals("EN", findButtonByKeyCode(pane, StandardKeyCode.LOCALE_SWITCH).getText());
   }
 

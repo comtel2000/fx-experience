@@ -79,6 +79,17 @@ class ImeEngineTest {
     assertEquals("ん", nn.composing());
     assertEquals("ん", engine.commitAll());
     assertFalse(engine.backspace().consumed());
+
+    // Trailing 'n' produces 'ん'/'ン' in candidates while keeping editable buffer for 'na' -> 'な'
+    engine.reset();
+    engine.processKey('k');
+    engine.processKey('a');
+    CompositionResult kan = engine.processKey('n');
+    assertEquals("かn", kan.composing());
+    assertEquals(java.util.List.of("かん", "カン"), kan.candidates());
+    CompositionResult kana = engine.processKey('a');
+    assertEquals("かな", kana.composing());
+    assertEquals(java.util.List.of("かな", "カナ"), kana.candidates());
   }
 
   @Test

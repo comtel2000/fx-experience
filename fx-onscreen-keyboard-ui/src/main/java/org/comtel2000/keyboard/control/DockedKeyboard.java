@@ -83,6 +83,9 @@ public class DockedKeyboard {
 
   private final ChangeListener<? super Node> focusChangeListener =
       (obs, oldNode, newNode) -> {
+        if (oldNode != newNode) {
+          getKeyboard().resetComposition();
+        }
         hideFallbackPopup();
         if (newNode instanceof TextInputControl textInput) {
           ComboBoxBase<?> combo = textInput.getParent() instanceof ComboBoxBase<?> cb ? cb : null;
@@ -132,6 +135,12 @@ public class DockedKeyboard {
 
   private final ChangeListener<? super Node> externalFocusListener =
       (obs, oldNode, newNode) -> {
+        if (oldNode != newNode) {
+          getKeyboard().resetComposition();
+          if (fallbackPopup != null) {
+            fallbackPopup.getKeyBoard().resetComposition();
+          }
+        }
         if (!isPopupFallback()) {
           return;
         }

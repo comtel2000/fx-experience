@@ -9,9 +9,11 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -32,6 +34,7 @@ public class KeyboardLocaleManager {
   private static final String IME_MARKER = "ime:";
 
   private final Map<Locale, String> availableLocales = new LinkedHashMap<>();
+  private final List<InputMethodEngine> registeredImeEngines = new ArrayList<>();
   private DefaultLayer layer = DefaultLayer.DEFAULT;
   private Path layerPath;
   private Locale activeLocale;
@@ -109,7 +112,21 @@ public class KeyboardLocaleManager {
     return Collections.unmodifiableMap(availableLocales);
   }
 
+  public void registerInputMethodEngine(InputMethodEngine engine) {
+    if (engine != null && !registeredImeEngines.contains(engine)) {
+      registeredImeEngines.add(engine);
+      if (!availableLocales.isEmpty()) {
+        Locale imeLocale = Locale.forLanguageTag(engine.getLocale().getLanguage());
+        availableLocales.putIfAbsent(imeLocale, IME_MARKER + imeLocale.getLanguage());
+      }
+    }
+  }
+
   private void registerImeLocales() {
+    for (InputMethodEngine engine : registeredImeEngines) {
+      Locale imeLocale = Locale.forLanguageTag(engine.getLocale().getLanguage());
+      availableLocales.putIfAbsent(imeLocale, IME_MARKER + imeLocale.getLanguage());
+    }
     for (InputMethodEngine engine : ServiceLoader.load(InputMethodEngine.class)) {
       Locale imeLocale = Locale.forLanguageTag(engine.getLocale().getLanguage());
       availableLocales.putIfAbsent(imeLocale, IME_MARKER + imeLocale.getLanguage());
@@ -161,10 +178,20 @@ public class KeyboardLocaleManager {
 
     Map<KeyboardType, URL> result = new EnumMap<>(KeyboardType.class);
     if (root != null && root.startsWith(IME_MARKER)) {
-      for (InputMethodEngine engine : ServiceLoader.load(InputMethodEngine.class)) {
+      boolean matched = false;
+      for (InputMethodEngine engine : registeredImeEngines) {
         if (engine.supports(activeLocale)) {
           result.putAll(engine.resolveLayouts(layer));
+          matched = true;
           break;
+        }
+      }
+      if (!matched) {
+        for (InputMethodEngine engine : ServiceLoader.load(InputMethodEngine.class)) {
+          if (engine.supports(activeLocale)) {
+            result.putAll(engine.resolveLayouts(layer));
+            break;
+          }
         }
       }
       String fallbackRoot = localeMap.get(Locale.ENGLISH);

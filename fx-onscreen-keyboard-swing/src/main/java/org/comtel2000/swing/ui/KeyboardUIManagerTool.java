@@ -81,6 +81,7 @@ public class KeyboardUIManagerTool {
   static class SwingCallback implements EventCallback {
 
     private final KeyBoardWindow window;
+    private Component lastFocusOwner;
     private JComboBox<?> activeComboBox;
     private Component activeComboEditor;
     private final PopupMenuListener comboPopupListener =
@@ -138,6 +139,10 @@ public class KeyboardUIManagerTool {
 
     private void callUI(Component location, boolean show) {
       SwingKeyboardPane pane = window.getKeyboardPane();
+      if (!show || location != lastFocusOwner) {
+        pane.resetComposition();
+        lastFocusOwner = show ? location : null;
+      }
       if (show && location != null && location.isShowing()) {
         JComboBox<?> combo = location.getParent() instanceof JComboBox<?> cb ? cb : null;
         bindComboBox(combo, location);

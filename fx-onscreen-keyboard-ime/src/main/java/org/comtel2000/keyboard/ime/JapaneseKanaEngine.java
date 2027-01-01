@@ -235,13 +235,16 @@ public class JapaneseKanaEngine implements InputMethodEngine {
   }
 
   private CompositionResult currentState() {
-    String hira = kanaBuffer.toString() + romajiBuffer;
-    if (hira.isEmpty()) {
+    String composing = kanaBuffer.toString() + romajiBuffer;
+    if (composing.isEmpty()) {
       return CompositionResult.EMPTY;
     }
-    String kata = toKatakana(kanaBuffer.toString()) + romajiBuffer;
+    String trailingHira = "n".contentEquals(romajiBuffer) ? "ん" : romajiBuffer.toString();
+    String trailingKata = "n".contentEquals(romajiBuffer) ? "ン" : romajiBuffer.toString();
+    String hira = kanaBuffer.toString() + trailingHira;
+    String kata = toKatakana(kanaBuffer.toString()) + trailingKata;
     List<String> candidates = kata.equals(hira) ? List.of(hira) : List.of(hira, kata);
-    return new CompositionResult(hira, candidates, "", true);
+    return new CompositionResult(composing, candidates, "", true);
   }
 
   private static boolean isPrefixOfAny(String s) {

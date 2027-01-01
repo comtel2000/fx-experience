@@ -82,6 +82,9 @@ public class KeyBoardPopup extends Popup {
 
   private final ChangeListener<? super Node> focusChangeListener =
       (value, n1, n2) -> {
+        if (n1 != n2) {
+          getKeyBoard().resetComposition();
+        }
         if (n2 instanceof TextInputControl tic) {
           ComboBoxBase<?> combo = tic.getParent() instanceof ComboBoxBase<?> cb ? cb : null;
           bindComboBox(combo, tic);
