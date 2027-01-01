@@ -44,12 +44,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.ref_name }}" target/bom.json target/bom.xml --clobber
-      - name: Attest SBOM
+      - name: Attest SBOM (core)
         uses: actions/attest-sbom@v2
         with:
-          subject-path: |
-            fx-onscreen-keyboard-core/target/fx-onscreen-keyboard-core-*.jar
-            fx-onscreen-keyboard-ime/target/fx-onscreen-keyboard-ime-*.jar
-            fx-onscreen-keyboard-ui/target/fx-onscreen-keyboard-ui-*.jar
-            fx-onscreen-keyboard-swing/target/fx-onscreen-keyboard-swing-*.jar
-          sbom-path: target/bom.json
+          subject-path: fx-onscreen-keyboard-core/target/fx-onscreen-keyboard-core-*.jar
+          sbom-path: fx-onscreen-keyboard-core/target/bom.json
+      - name: Attest SBOM (ime)
+        uses: actions/attest-sbom@v2
+        with:
+          subject-path: fx-onscreen-keyboard-ime/target/fx-onscreen-keyboard-ime-*.jar
+          sbom-path: fx-onscreen-keyboard-ime/target/bom.json
+      - name: Attest SBOM (ui)
+        uses: actions/attest-sbom@v2
+        with:
+          subject-path: fx-onscreen-keyboard-ui/target/fx-onscreen-keyboard-ui-*.jar
+          sbom-path: fx-onscreen-keyboard-ui/target/bom.json
+      - name: Attest SBOM (swing)
+        uses: actions/attest-sbom@v2
+        with:
+          subject-path: fx-onscreen-keyboard-swing/target/fx-onscreen-keyboard-swing-*.jar
+          sbom-path: fx-onscreen-keyboard-swing/target/bom.json

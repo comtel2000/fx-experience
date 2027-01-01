@@ -98,16 +98,6 @@
 				<version>${javafx.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>org.openjfx</groupId>
-				<artifactId>javafx-swing</artifactId>
-				<version>${javafx.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.openjfx</groupId>
-				<artifactId>javafx-media</artifactId>
-				<version>${javafx.version}</version>
-			</dependency>
-			<dependency>
 				<groupId>org.junit.jupiter</groupId>
 				<artifactId>junit-jupiter-engine</artifactId>
 				<version>${junit.version}</version>
@@ -216,6 +206,15 @@
 				<groupId>org.cyclonedx</groupId>
 				<artifactId>cyclonedx-maven-plugin</artifactId>
 				<inherited>false</inherited>
+				<executions>
+					<execution>
+						<id>generate-sbom</id>
+						<phase>package</phase>
+						<goals>
+							<goal>makeAggregateBom</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 
@@ -289,15 +288,6 @@
 					<groupId>org.cyclonedx</groupId>
 					<artifactId>cyclonedx-maven-plugin</artifactId>
 					<version>${cyclonedx-maven-plugin.version}</version>
-					<executions>
-						<execution>
-							<id>generate-sbom</id>
-							<phase>package</phase>
-							<goals>
-								<goal>makeAggregateBom</goal>
-							</goals>
-						</execution>
-					</executions>
 					<configuration>
 						<projectType>library</projectType>
 						<schemaVersion>1.6</schemaVersion>
